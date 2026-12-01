@@ -14,14 +14,14 @@ Hermes Agent (`%LOCALAPPDATA%\hermes`) serves as the single conversational orche
 ## CLI Commands Available to Hermes
 ```bash
 # Auto-route any natural language Telegram message
-python "C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" route --message "<pesan user>"
+python "%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" route --message "<pesan user>"
 
 # Direct Clip-Motion execution
-python "C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip --url "<URL>" --max-clips 3 --preset auto
+python "%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip --url "<URL>" --max-clips 3 --preset auto
 
 # Check Clip-Motion status
-python "C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip-status --job-id latest-clip
+python "%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip-status --job-id latest-clip
 
 # Record user feedback on a clip
-python "C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip-feedback --job-id CLIP-001 --clip-id clip_01 --approval approved --feedback "Hook bagus"
+python "%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip-feedback --job-id CLIP-001 --clip-id clip_01 --approval approved --feedback "Hook bagus"
 ```

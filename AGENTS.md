@@ -45,7 +45,7 @@
 
 ## Working Directory Rules
 
-All files in `c:\Disk_O\real-project\n8n-studio` are organized into two isolated pipeline workspaces (`video-motion/` and `clip-motion/`) plus `shared/` infrastructure:
+All files in `<PROJECT_ROOT>` are organized into two isolated pipeline workspaces (`video-motion/` and `clip-motion/`) plus `shared/` infrastructure:
 
 ```text
 CIMOSPHERE AI CONTENT STUDIO (n8n-studio)/

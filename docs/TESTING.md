@@ -16,7 +16,7 @@
 | **Test D** | n8n -> Google Sheets Lifecycle Tracking | `CONTENT-FACTORY` (`CONTENT_QUEUE` & `RUN_LOG`) | **PASSED** | Non-destructively extended `CONTENT_QUEUE` from 40 to 49 columns (preserving row 2 `EDU-0001`). Verified row `CIM-001` transitioned through `QUEUED` -> `GENERATING` -> `RENDERING` -> `REVIEW_PENDING` and recorded execution log in `RUN_LOG`. |
 | **Test E** | n8n & Worker -> Google Drive Review Package Upload | `CONTENT-FACTORY/REVIEW/CIM-001/` (`1PndtiUnoAvFVnOkHrJrSRmq_el0zZD2R`) | **PASSED** | Created subfolder `CIM-001` inside `REVIEW` (`15skgUfvAXFah-wo3LEGQKagbbwe-MylG`) and uploaded `final_video.mp4` (`1Or8Z6gJRPaeYExGQe1cU2XX4LDAuXZ7l`), `script.txt`, `thumbnail.jpg`, and `metadata.json`. Verified `webViewLink` returned and written to Google Sheets. |
 | **Test F** | Local Video Worker Render & FFprobe Quality Control | `services/video-worker` (`http://127.0.0.1:3001`) + Remotion + FFmpeg | **PASSED** | Rendered 6 branded Cimosphere vertical scenes (`1080x1920`), synthesized Indonesian voice-over (`voice.wav`, 90.0s) and ASS/SRT subtitles, and encoded `final_video.mp4` (`1080x1920`, `30 FPS`, `h264`, `aac`, `90.0s`). |
-| **Test G** | Full End-to-End Production Demo | Hermes Skill Client -> n8n -> 9Router -> Sheets -> Worker -> Drive -> Status/Notification | **PASSED** | Topic `"Bagaimana AI Agent bekerja?"` (90s, Indonesian, Pemula) completed end-to-end as `CIM-001` with `status: "REVIEW_PENDING"` and Google Drive link `https://drive.google.com/file/d/1Or8Z6gJRPaeYExGQe1cU2XX4LDAuXZ7l/view?usp=drivesdk`. |
+| **Test G** | Full End-to-End Production Demo | Hermes Skill Client -> n8n -> 9Router -> Sheets -> Worker -> Drive -> Status/Notification | **PASSED** | Topic `"Bagaimana AI Agent bekerja?"` (90s, Indonesian, Pemula) completed end-to-end as `CIM-001` with `status: "REVIEW_PENDING"` and Google Drive link `https://drive.google.com/file/d/<YOUR_DRIVE_FILE_ID>/view |
 
 ---
 
@@ -105,7 +105,7 @@ docker exec n8n sh -c 'wget -qO- --header="Authorization: Bearer $AI_ROUTER_API_
 - **Parent Review Folder (`REVIEW`):** `15skgUfvAXFah-wo3LEGQKagbbwe-MylG`
 - **Created Content Subfolder (`REVIEW/CIM-001`):** `1PndtiUnoAvFVnOkHrJrSRmq_el0zZD2R`
 - **Uploaded Review Package Files:**
-  - `final_video.mp4` -> File ID: `1Or8Z6gJRPaeYExGQe1cU2XX4LDAuXZ7l` (`https://drive.google.com/file/d/1Or8Z6gJRPaeYExGQe1cU2XX4LDAuXZ7l/view?usp=drivesdk`)
+  - `final_video.mp4` -> File ID: `1Or8Z6gJRPaeYExGQe1cU2XX4LDAuXZ7l` (`https://drive.google.com/file/d/<YOUR_DRIVE_FILE_ID>/view)
   - `script.txt`
   - `thumbnail.jpg`
   - `metadata.json`
@@ -114,7 +114,7 @@ docker exec n8n sh -c 'wget -qO- --header="Authorization: Bearer $AI_ROUTER_API_
 
 ### Test F — Local Video Worker Render & FFprobe Validation Test
 
-- **Local Output Directory:** `C:\Disk_O\real-project\n8n-studio\data\media\CIM-001\`
+- **Local Output Directory:** `<PROJECT_ROOT>\data\media\CIM-001\`
   - `final/final_video.mp4`
   - `final/script.txt`
   - `final/thumbnail.jpg`
@@ -149,7 +149,7 @@ python "$env:LOCALAPPDATA\hermes\skills\media\cimosphere-video\scripts\cimospher
   "approval_status": "PENDING_REVIEW",
   "drive_folder_id": "1PndtiUnoAvFVnOkHrJrSRmq_el0zZD2R",
   "drive_file_id": "1Or8Z6gJRPaeYExGQe1cU2XX4LDAuXZ7l",
-  "drive_video_url": "https://drive.google.com/file/d/1Or8Z6gJRPaeYExGQe1cU2XX4LDAuXZ7l/view?usp=drivesdk",
+  "drive_video_url": "https://drive.google.com/file/d/<YOUR_DRIVE_FILE_ID>/view",
   "error_stage": null,
   "error_message": null,
   "created_at": "2026-11-06T15:17:22.565Z",

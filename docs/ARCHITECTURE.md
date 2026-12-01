@@ -3,7 +3,7 @@
 ## 1. End-to-End Architecture
 
 ```text
-TELEGRAM (Authorized User ID: 8918294614)
+TELEGRAM (Authorized User ID: <YOUR_TELEGRAM_USER_ID>)
     │
     ▼
 EXISTING HERMES AGENT (`v0.23.0` + `cimosphere-video` Skill)

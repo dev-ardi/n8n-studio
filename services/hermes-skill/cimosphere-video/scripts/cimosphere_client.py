@@ -32,7 +32,8 @@ def load_env_files() -> dict:
     candidates = [
         Path(os.environ.get("LOCALAPPDATA", "")) / "hermes" / ".env",
         Path.home() / ".hermes" / ".env",
-        Path("C:/Disk_O/real-project/n8n-studio/.env"),
+        Path(__file__).resolve().parents[4] / ".env",
+        Path.cwd() / ".env",
     ]
     for path in candidates:
         if path.is_file():
@@ -148,7 +149,7 @@ def cmd_menu(args: argparse.Namespace) -> int:
     env = load_env_files()
     worker_url = env.get("WORKER_HOST_URL") or "http://127.0.0.1:3001"
     allowed_users = get_allowed_users(env)
-    default_user = next(iter(allowed_users), "8918294614")
+    default_user = next(iter(allowed_users), "")
     chat_id = str(args.chat_id or os.environ.get("HERMES_TELEGRAM_CHAT_ID") or env.get("TELEGRAM_HOME_CHANNEL") or default_user).strip()
 
     rows_resp = {}

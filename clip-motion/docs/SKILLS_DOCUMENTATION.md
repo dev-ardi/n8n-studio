@@ -3,7 +3,7 @@
 ## 1. `viral-clip-intelligence` Skill
 Installed in both:
 - Workspace: `.agents/skills/viral-clip-intelligence/`
-- Hermes Agent: `C:\Users\ardi\AppData\Local\hermes\skills\media\viral-clip-intelligence\`
+- Hermes Agent: `%LOCALAPPDATA%\hermes\skills\media\viral-clip-intelligence\`
 
 ### Files Included
 - `SKILL.md` — Core instructions, intent routing, and CLI usage

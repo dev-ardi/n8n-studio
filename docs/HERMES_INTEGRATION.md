@@ -2,10 +2,10 @@
 
 ## 1. Existing Installation
 
-- **Hermes Home:** `C:\Users\ardi\AppData\Local\hermes`
+- **Hermes Home:** `%LOCALAPPDATA%\hermes`
 - **Version:** `0.23.0` (`hermes-gateway` daemon)
 - **Telegram Connection:** Connected (`platforms.telegram.state = "connected"`)
-- **Authorized Telegram User ID:** `8918294614` (`TELEGRAM_ALLOWED_USERS` / `TELEGRAM_ALLOWED_USER_IDS`)
+- **Authorized Telegram User ID:** `<YOUR_TELEGRAM_USER_ID>` (`TELEGRAM_ALLOWED_USERS` / `TELEGRAM_ALLOWED_USER_IDS`)
 
 The existing Telegram bot and Hermes gateway are preserved without modification to Telegram polling or webhook ownership.
 
@@ -13,8 +13,8 @@ The existing Telegram bot and Hermes gateway are preserved without modification 
 
 ## 2. Cimosphere Skill (`cimosphere-video`)
 
-- **Installed Location:** `C:\Users\ardi\AppData\Local\hermes\skills\media\cimosphere-video\SKILL.md`
-- **Helper Script:** `C:\Users\ardi\AppData\Local\hermes\skills\media\cimosphere-video\scripts\cimosphere_client.py`
+- **Installed Location:** `%LOCALAPPDATA%\hermes\skills\media\cimosphere-video\SKILL.md`
+- **Helper Script:** `%LOCALAPPDATA%\hermes\skills\media\cimosphere-video\scripts\cimosphere_client.py`
 - **Repository Mirror:** `services/hermes-skill/cimosphere-video/`
 
 ### Capabilities
@@ -27,7 +27,7 @@ The existing Telegram bot and Hermes gateway are preserved without modification 
 
 ```powershell
 # Submit a new video production request
-python "C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" request `
+python "%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" request `
   --topic "Bagaimana AI Agent bekerja" `
   --duration 90 `
   --audience "Pemula" `
@@ -36,7 +36,7 @@ python "C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts
   --cta "Ikuti Cimosphere untuk belajar AI"
 
 # Check status of a queued/running job
-python "C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" status `
+python "%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" status `
   --content-id "CIM-001"
 ```
 

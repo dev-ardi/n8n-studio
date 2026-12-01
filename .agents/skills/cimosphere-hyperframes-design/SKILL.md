@@ -60,4 +60,4 @@ Wajib mematuhi batas koordinat berikut agar aman dari antarmuka TikTok, YouTube 
 
 ## 4. Reference Documentation
 
-Lihat panduan koordinat dan spesifikasi lengkap di [docs/CIMOSPHERE_DESIGN_TEMPLATE.md](file:///c:/Disk_O/real-project/n8n-studio/docs/CIMOSPHERE_DESIGN_TEMPLATE.md).
+Lihat panduan koordinat dan spesifikasi lengkap di [docs/CIMOSPHERE_DESIGN_TEMPLATE.md](file:///<PROJECT_ROOT>/docs/CIMOSPHERE_DESIGN_TEMPLATE.md).

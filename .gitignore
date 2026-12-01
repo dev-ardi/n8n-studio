@@ -25,6 +25,12 @@ data/asset-registry/
 data/sheets/
 clip-motion/tests/*_results.json
 
+# Internal Local Audit & Session Reports (contain local machine paths/test IDs)
+reports/
+PROJECT_AUDIT.md
+IMPLEMENTATION_REPORT.md
+clip-motion/PROJECT_AUDIT.md
+
 # 2. Large Binaries & AI Model Weights (>100 MB — rejected by GitHub without LFS)
 .remotion/
 services/video-worker/.remotion/

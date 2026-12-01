@@ -33,16 +33,16 @@ Produces visually diverse 9:16 Indonesian educational short-form videos (60–12
 Invoke the pre-built client script via `terminal` (do NOT write ad-hoc inline Python scripts):
 
 - **Show Interactive Telegram Bubble Menu & Available Sheet Rows:**
-  `terminal(command="python \"C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py\" menu --send-telegram", timeout=30)`
+  `terminal(command="python \"%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py\" menu --send-telegram", timeout=30)`
 - **Generate Directly from a Free-Form Telegram Paragraph (Auto-fills all 49 Sheet columns & auto-increments CIM-002, CIM-003...):**
-  `terminal(command="python \"C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py\" request --paragraph \"Buatkan video Cimosphere tentang bagaimana lubang hitam terbentuk, durasi 90 detik untuk pemula\"", timeout=60)`
+  `terminal(command="python \"%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py\" request --paragraph \"Buatkan video Cimosphere tentang bagaimana lubang hitam terbentuk, durasi 90 detik untuk pemula\"", timeout=60)`
 - **Execute an Existing Row from Google Spreadsheet (`CONTENT_QUEUE`):**
-  `terminal(command="python \"C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py\" execute-row --row 2", timeout=60)`
+  `terminal(command="python \"%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py\" execute-row --row 2", timeout=60)`
 - **Check Live Progress Percentage (%) & Google Drive / Export Status:**
-  `terminal(command="python \"C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py\" status --content-id latest", timeout=30)`
+  `terminal(command="python \"%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py\" status --content-id latest", timeout=30)`
 
 ## Important Rules
 
 - **Auto-Increment Content ID:** `cimosphere_client.py` automatically queries `/content/next-id` so new videos never collide with existing IDs (`CIM-001` -> `CIM-002` -> `CIM-003` -> ...) and never overwrite previous Google Drive folders.
 - **Duration Clamping (60–120s):** In `--paragraph` or `execute-row` mode, durations outside 60–120s are automatically clamped to 60–120s so n8n never rejects the job.
-- **Compressed Export Directory:** Every finished video is compressed via FFmpeg into `C:/Disk_O/real-project/n8n-studio/video-editor/export/{content_id}_final.mp4` before being uploaded to Google Drive `REVIEW/{content_id}/`.
+- **Compressed Export Directory:** Every finished video is compressed via FFmpeg into `<PROJECT_ROOT>/video-editor/export/{content_id}_final.mp4` before being uploaded to Google Drive `REVIEW/{content_id}/`.

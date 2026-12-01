@@ -10,7 +10,7 @@ Letakkan file rekaman suara asli Anda di folder ini dengan nama:
 
 ## Cara Menggunakan
 1. Salin file rekaman 1–2 menit Anda ke:
-   `C:\Disk_O\real-project\n8n-studio\assets\voice\user_voice_reference.wav` *(atau `.mp3` / `.m4a`)*
+   `<PROJECT_ROOT>\assets\voice\user_voice_reference.wav` *(atau `.mp3` / `.m4a`)*
 2. (Opsional) Cek status & pre-extract embedding suara Anda:
    ```powershell
    python services\voice-cloner\voice_clone.py --check

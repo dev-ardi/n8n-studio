@@ -27,7 +27,7 @@ const MUSIC_DIR = path.join(CLIP_ROOT, 'assets', 'music');
 const RENDER_OVERLAYS_PY = path.join(CLIP_ROOT, 'scripts', 'render_overlays.py');
 
 function getPythonBinary() {
-  const py311 = 'C:\\Users\\ardi\\AppData\\Local\\Programs\\Python\\Python311\\python.exe';
+  const py311 = path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Python', 'Python311', 'python.exe');
   if (fs.existsSync(py311)) return py311;
   return 'python';
 }

@@ -3,7 +3,7 @@
 ## 1. Prerequisites & Verified Versions
 - **OS:** Windows 11 (24 GB RAM, NVIDIA GeForce GTX 1050 4 GB VRAM)
 - **Node.js:** `v25.6.1`
-- **Python:** `3.11` (`C:\Users\ardi\AppData\Local\Programs\Python\Python311\python.exe`)
+- **Python:** `3.11` (`<USER_HOME>\AppData\Local\Programs\Python\Python311\python.exe`)
 - **Docker:** `n8n` container listening on `http://localhost:5678`
 - **9Router LLM:** Listening on `http://localhost:20128/v1` (`gemini/gemini-3.6-flash`, `gemini/gemini-3.5-flash-lite`)
 

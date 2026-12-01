@@ -12,7 +12,7 @@ All runtime configuration variables live in `.env` (never committed to Git). Pla
 | `PROJECT_NAME` | `cimosphere-video-factory` | Project identifier |
 | `APP_ENV` | `local` | Runtime environment (`local` / `production`) |
 | `TIMEZONE` | `Asia/Jakarta` | Timezone used by n8n and worker timestamps |
-| `PROJECT_ROOT` | `C:/Disk_O/real-project/n8n-studio` | Absolute path to the workspace root |
+| `PROJECT_ROOT` | `<PROJECT_ROOT>` | Absolute path to the workspace root |
 
 ### n8n Orchestration
 | Variable | Default / Example | Description |
@@ -43,7 +43,7 @@ All runtime configuration variables live in `.env` (never committed to Git). Pla
 | `HERMES_N8N_WEBHOOK_URL` | `http://localhost:5678/webhook/cimosphere/request` | Target n8n request webhook called by Hermes skill |
 | `HERMES_N8N_STATUS_URL` | `http://localhost:5678/webhook/cimosphere/status` | Target n8n status webhook called by Hermes skill |
 | `HERMES_N8N_WEBHOOK_TOKEN` | `<secret>` | Shared token sent in `X-Cimosphere-Token` header |
-| `TELEGRAM_ALLOWED_USER_IDS` | `8918294614` | Comma-separated list of authorized Telegram user IDs |
+| `TELEGRAM_ALLOWED_USER_IDS` | `<YOUR_TELEGRAM_USER_ID>` | Comma-separated list of authorized Telegram user IDs |
 
 ### Google Sheets & Google Drive
 | Variable | Default / Example | Description |
@@ -71,7 +71,7 @@ All runtime configuration variables live in `.env` (never committed to Git). Pla
 | `VIDEO_MIN_DURATION` | `60` | Minimum allowed video duration in seconds |
 | `VIDEO_MAX_DURATION` | `120` | Maximum allowed video duration in seconds |
 | `CHARACTER_NAME` | `Cimosphere` | Main character name |
-| `CHARACTER_ASSET_DIRECTORY` | `C:/Disk_O/real-project/n8n-studio/assets/cimosphere` | Directory containing Cimosphere astronaut PNG/JPG/WebP assets |
+| `CHARACTER_ASSET_DIRECTORY` | `<PROJECT_ROOT>/assets/cimosphere` | Directory containing Cimosphere astronaut PNG/JPG/WebP assets |
 | `VOICE_LANGUAGE` | `id-ID` | Voice synthesis language |
 | `VOICE_REFERENCE_PATH` | *(empty or `.wav` path)* | Optional path to 44.1/48 kHz mono WAV reference for voice cloning |
 | `VOICE_MODEL` | `id-ID-ArdiNeural` | Default Indonesian neural voice model |

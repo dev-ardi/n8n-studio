@@ -129,7 +129,7 @@ async function renderFastVerifiedAnimationMp4(contentId, topic, scenesWithAssets
     'python',
     [
       '-c',
-      `import sys, json; sys.path.insert(0, 'C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts'); import cimosphere_client as cc; print(json.dumps({'intent': cc.detect_user_intent(${JSON.stringify(promptA)}), 'parsed': cc.parse_freeform_paragraph(${JSON.stringify(promptA)})}))`,
+      `import os, sys, json; sys.path.insert(0, os.path.join(os.environ.get('LOCALAPPDATA',''), 'hermes', 'skills', 'media', 'cimosphere-video', 'scripts')); import cimosphere_client as cc; print(json.dumps({'intent': cc.detect_user_intent(${JSON.stringify(promptA)}), 'parsed': cc.parse_freeform_paragraph(${JSON.stringify(promptA)})}))`,
     ],
     { encoding: 'utf8' }
   );
@@ -225,7 +225,7 @@ async function renderFastVerifiedAnimationMp4(contentId, topic, scenesWithAssets
     'python',
     [
       '-c',
-      `import sys, json; sys.path.insert(0, 'C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts'); import cimosphere_client as cc; print(json.dumps(cc.detect_user_intent(${JSON.stringify(ytPrompt)})))`,
+      `import os, sys, json; sys.path.insert(0, os.path.join(os.environ.get('LOCALAPPDATA',''), 'hermes', 'skills', 'media', 'cimosphere-video', 'scripts')); import cimosphere_client as cc; print(json.dumps(cc.detect_user_intent(${JSON.stringify(ytPrompt)})))`,
     ],
     { encoding: 'utf8' }
   );

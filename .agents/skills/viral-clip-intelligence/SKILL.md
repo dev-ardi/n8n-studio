@@ -51,13 +51,13 @@ Always use the unified client script `cimosphere_client.py`:
 
 - **Submit a Clip-Motion Job (URL or Local File):**
   ```bash
-  python "C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip --url "<VIDEO_URL_OR_PATH>" --max-clips 3 --preset auto
+  python "%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip --url "<VIDEO_URL_OR_PATH>" --max-clips 3 --preset auto
   ```
 - **Check Clip-Motion Job Status & Candidates:**
   ```bash
-  python "C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip-status --job-id latest
+  python "%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip-status --job-id latest
   ```
 - **Record User Feedback on a Generated Clip (Approval / Rejection / Preset Change):**
   ```bash
-  python "C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip-feedback --job-id CLIP-001 --clip-id clip_01 --approval approved --feedback "Hook sangat kuat, durasi pas"
+  python "%LOCALAPPDATA%/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py" clip-feedback --job-id CLIP-001 --clip-id clip_01 --approval approved --feedback "Hook sangat kuat, durasi pas"
   ```

@@ -17,7 +17,7 @@ const { execFileSync } = require('child_process');
 
 const ROOT_DIR = path.resolve(__dirname, '..', '..');
 const REPORT_JSON_PATH = path.join(ROOT_DIR, 'clip-motion', 'tests', 'e2e_test_results.json');
-const HERMES_CLIENT = 'C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py';
+const HERMES_CLIENT = '<LOCALAPPDATA>/hermes/skills/media/cimosphere-video/scripts/cimosphere_client.py';
 
 function httpJson(method, urlStr, bodyObj = null, headers = {}) {
   return new Promise((resolve, reject) => {
@@ -123,7 +123,7 @@ function httpJson(method, urlStr, bodyObj = null, headers = {}) {
     'python',
     [
       '-c',
-      `import sys; sys.path.insert(0, 'C:/Users/ardi/AppData/Local/hermes/skills/media/cimosphere-video/scripts'); import cimosphere_client as cc, json; print(json.dumps({'interactive': cc.detect_user_intent('Buatkan video tentang gravitasi'), 'clipper': cc.detect_user_intent('Tolong clip video ini https://www.youtube.com/watch?v=dQw4w9WgXcQ 2 clip podcast')}))`,
+      `import sys; sys.path.insert(0, os.path.join(os.environ.get('LOCALAPPDATA',''), 'hermes', 'skills', 'media', 'cimosphere-video', 'scripts')); import cimosphere_client as cc, json; print(json.dumps({'interactive': cc.detect_user_intent('Buatkan video tentang gravitasi'), 'clipper': cc.detect_user_intent('Tolong clip video ini https://www.youtube.com/watch?v=dQw4w9WgXcQ 2 clip podcast')}))`,
     ],
     { encoding: 'utf8' }
   );
