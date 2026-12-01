@@ -1,0 +1,83 @@
+{
+  "skill_name": "transcript-clip-curator",
+  "version": "1.0.0",
+  "description": "Machine-readable transcript-to-clip curation rules loaded at runtime by clip-motion/services/highlight-detection/index.js when no manual timestamps are specified.",
+  "window_policy": {
+    "ideal_min_sec": 20,
+    "ideal_max_sec": 60,
+    "hard_min_sec": 10,
+    "hard_max_sec": 90,
+    "lead_in_pad_sec": 0.20,
+    "tail_out_pad_sec": 0.35,
+    "max_overlap_ratio": 0.15,
+    "min_words_per_clip": 18
+  },
+  "scoring_weights": {
+    "hook_score": 0.25,
+    "emotional_impact": 0.20,
+    "information_value": 0.20,
+    "story_completeness": 0.15,
+    "curiosity_gap": 0.10,
+    "visual_potential": 0.10
+  },
+  "transcript_signals": {
+    "opening_hooks": {
+      "weight_bonus": 14,
+      "patterns": [
+        "\\?",
+        "\\b(kenapa|mengapa|bagaimana|gimana|apa itu|tahukah|pernah|pernahkah|bayangkan|bayangin|coba pikir|tau gak|tahu tidak)\\b",
+        "\\b(rahasia|fakta|ternyata|padahal|ironisnya|anehnya|menariknya|masalahnya|bahayanya|kesalahan terbesar)\\b",
+        "\\b(why|how|what if|the truth|most people|nobody talks about|imagine|here is why|stop doing)\\b"
+      ]
+    },
+    "contrarian_and_tension": {
+      "weight_bonus": 12,
+      "patterns": [
+        "\\b(tapi|tetapi|namun|justru|bukan berarti|salah kaprah|kebanyakan orang|banyak orang mikir|padahal sebenarnya|beda dengan|kontradiksi|batas)\\b",
+        "\\b(but|however|actually|wrong|myth|instead|paradox|contradiction|versus|vs)\\b"
+      ]
+    },
+    "conversational_interaction": {
+      "weight_bonus": 10,
+      "patterns": [
+        "\\b(menurut saya|menurutku|menurut gue|kamu|kalian|kita semua|coba lihat|dengerin|jujur aja|jujur|serius|banget|nih|lho|kan)\\b",
+        "\\b(i think|honestly|listen|look at|you know|think about it|let me tell you)\\b"
+      ]
+    },
+    "information_and_analogy": {
+      "weight_bonus": 12,
+      "patterns": [
+        "\\d+\\s*(%|persen|juta|miliar|ribu|kali|tahun|hari|menit|detik|langkah|cara|alasan|hal)",
+        "\\b(ibarat|seperti|contohnya|misalnya|analoginya|konsepnya|prinsipnya|rumusnya|strategi|kerangka|data|riset|penelitian|ilmiah)\\b",
+        "\\b(for example|imagine like|research|study|percent|million|billion|framework|principle|strategy)\\b"
+      ]
+    },
+    "payoff_and_conclusion": {
+      "weight_bonus": 11,
+      "patterns": [
+        "\\b(artinya|intinya|kuncinya|makanya|itulah kenapa|jadi kesimpulannya|pada akhirnya|di situlah|yang paling penting|pelajarannya)\\b",
+        "\\b(that means|the key is|in the end|that's why|bottom line|the takeaway|ultimately)\\b"
+      ]
+    }
+  },
+  "penalties": {
+    "dangling_openers": {
+      "penalty": 14,
+      "patterns": [
+        "^(nah\\s+itu|itu\\s+dia|seperti\\s+yang\\s+tadi|terus\\s+dia|dan\\s+juga|lalu\\s+itu|so\\s+that's\\s+it|like\\s+i\\s+said\\s+earlier|and\\s+also)\\b"
+      ]
+    },
+    "filler_heavy_ratio_threshold": 0.18,
+    "filler_words": ["eee", "emm", "ehh", "anu", "umm", "uhh", "aaa"],
+    "filler_penalty": 10
+  },
+  "llm_curation_directives": [
+    "Apply the Standalone Text Test: read each candidate transcript excerpt in isolation; only pick segments that immediately captivate a cold viewer without needing prior context.",
+    "Prioritize conversational sparks, contrarian insights, sharp questions, vivid analogies, emotional turns, and memorable mic-drop conclusions.",
+    "Every clip MUST form a complete micro-narrative: Opening Hook -> Setup/Context -> Core Insight/Twist -> Payoff.",
+    "NEVER start a clip with dangling pronouns or references to unseen earlier remarks (e.g., 'Nah itu tadi...', 'Seperti yang saya sebut sebelumnya...').",
+    "NEVER end a clip mid-sentence; finish on a complete clause or punchline.",
+    "Classify each clip accurately into 'podcast', 'education', or 'movie' so the renderer applies the exact category font & highlight style.",
+    "Never include Cimosphere promotional CTAs in any hook, context, or description."
+  ]
+}

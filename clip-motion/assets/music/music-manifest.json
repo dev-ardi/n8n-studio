@@ -1,0 +1,12 @@
+{
+  "version": "1.0.0",
+  "license": "CC0 / 100% Internal Procedural Synthesis (Royalty-Free Commercial & Social Use)",
+  "tracks": {
+    "podcast": "podcast_bgm.wav",
+    "education": "education_bgm.wav",
+    "motivation": "motivation_bgm.wav",
+    "storytelling": "cinematic_bgm.wav",
+    "business": "education_bgm.wav",
+    "minimalist": "podcast_bgm.wav"
+  }
+}

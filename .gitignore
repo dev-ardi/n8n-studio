@@ -1,0 +1,93 @@
+# ==============================================================================
+# CIMOSPHERE AI CONTENT STUDIO — Public GitHub .gitignore
+# Protects secrets, OAuth caches, personal voice samples, >100MB binaries/models,
+# and runtime temporary/export media artifacts.
+# ==============================================================================
+
+# 1. Environment, Secrets & Credentials (NEVER commit to public repo)
+.env
+.env.*
+!.env.example
+data/.google_oauth_cache.json
+*.pem
+*.key
+*.p12
+credentials.json
+token.json
+
+# Personal Google Drive / Sheets IDs & Local Runtime State
+clip-motion/config/google-drive.config.json
+data/shared_jobs_store.json
+data/tracker_*.json
+data/pending_drive_uploads.json
+data/antigravity_task_queue.json
+data/asset-registry/
+data/sheets/
+clip-motion/tests/*_results.json
+
+# 2. Large Binaries & AI Model Weights (>100 MB — rejected by GitHub without LFS)
+.remotion/
+services/video-worker/.remotion/
+services/voice-cloner/checkpoints_v2/
+services/voice-cloner/cache/
+data/models/*
+!data/models/.gitkeep
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Personal Voice Cloning Reference Audio (~32 MB, private voice sample)
+assets/voice/*.wav
+assets/voice/*.mp3
+assets/voice/*.m4a
+!assets/voice/README.md
+
+# 3. Pipeline B (clip-motion) Downloads, Temp, Workspace, Exports & Ref Videos
+clip-motion/downloads/
+clip-motion/temporary/
+clip-motion/workspace/
+clip-motion/export/final/
+clip-motion/export/previews/
+clip-motion/export/metadata/
+clip-motion/reference/clip-example/*.mp4
+clip-motion/reference/clip-example/*.mov
+clip-motion/reference/clip-example/*.mkv
+
+# 4. Pipeline A (video-motion) Temp, Audio, Exports & Generated SVGs
+video-motion/temporary/
+video-motion/audio/
+video-motion/export/
+video-motion/assets/generated/
+video-motion/reference/*.mp4
+
+# 5. Legacy / Shared Runtime Media, Logs & Backups
+data/media/*
+!data/media/.gitkeep
+data/logs/*
+!data/logs/.gitkeep
+n8n_files/*
+logs/
+shared/logging/*.log
+backups/
+graphify-out/
+*.log
+*.tmp
+*.tmp.mp4
+
+# 6. Dependencies, Build Outputs & Python Caches
+node_modules/
+services/video-worker/node_modules/
+services/video-worker/dist/
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+
+# 7. OS & Editor Artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo

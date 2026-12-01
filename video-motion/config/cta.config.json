@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "pipeline": "video-motion",
+  "enabled": true,
+  "separate_from_narrative_subtitles": true,
+  "inject_default_cta_in_subtitles": false,
+  "default_on_screen_cta_card": "Ikuti Cimosphere untuk eksplorasi Sains & AI berikutnya!",
+  "placeholder_format": "{{USER_CTA_TEXT}}",
+  "allow_runtime_override": true,
+  "notes": "CTA format is decoupled from main narrative subtitles and can be updated here or via AGENTS.md at any time without modifying the rendering engine."
+}

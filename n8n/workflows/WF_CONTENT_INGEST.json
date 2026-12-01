@@ -1,0 +1,1531 @@
+{
+  "id": "af959d99-e047-4f9e-84c5-a26a35116649",
+  "name": "WF_CONTENT_INGEST",
+  "nodes": [
+    {
+      "id": "dac1cd74-e73f-41df-9686-8e6d6e595389",
+      "name": "[INPUT] Google Sheets Trigger",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "__CRED_GOOGLE_SHEETS_TRIGGER_ID__",
+          "name": "Google account"
+        }
+      },
+      "parameters": {
+        "authentication": "triggerOAuth2",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_QUEUE}}"
+        },
+        "event": "anyUpdate",
+        "includeInOutput": "new",
+        "options": {
+          "columnsToWatch": [
+            "status"
+          ]
+        }
+      }
+    },
+    {
+      "id": "47da1df5-1530-45e0-a596-9759b8d0be83",
+      "name": "[INPUT] Normalize Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst crypto = require('crypto');\nconst ALLOWED = ['DRAFT','READY','PROCESSING','INPUT_VALIDATED','PLANNED','SCRIPTED','TTS_DONE','VISUAL_DONE','SUBTITLE_DONE','RENDERED','QC_PASSED','PUBLISHING','PARTIAL','DONE','ERROR'];\nconst toBool = (v) => { if (typeof v === 'boolean') return v; return String(v).trim().toUpperCase() === 'TRUE'; };\nconst row = $json;\nconst contentId = String(row.content_id || '').trim();\nif (!contentId) throw new Error('INPUT_VALIDATION: content_id wajib diisi');\nif (!/^[A-Za-z0-9._-]+$/.test(contentId)) throw new Error('INPUT_VALIDATION: content_id mengandung karakter tidak aman: ' + contentId);\nconst status = String(row.status || 'DRAFT').trim().toUpperCase();\nif (!ALLOWED.includes(status)) throw new Error('INPUT_VALIDATION: status tidak valid: ' + status);\nconst runId = contentId + '-' + Date.now() + '-' + crypto.randomBytes(3).toString('hex');\nreturn [{ json: {\n  ...row,\n  content_id: contentId,\n  status,\n  language: row.language || 'id-ID',\n  duration_sec: Number(row.duration_sec || 45),\n  tone: row.tone || 'santai, jelas, edukatif',\n  voice: row.voice || 'id_ID',\n  visual_style: row.visual_style || 'clean educational documentary',\n  publish_youtube: toBool(row.publish_youtube),\n  publish_tiktok: toBool(row.publish_tiktok),\n  run_id: runId,\n  work_dir: '/data/media/' + contentId,\n  now_iso: new Date().toISOString(),\n} }];",
+        "onError": "continueErrorOutput"
+      }
+    },
+    {
+      "id": "3206b05f-b6f1-43b5-9df2-5fb3efa7e134",
+      "name": "[INPUT] Validate Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst errors = [];\nif (!String($json.topic || '').trim()) errors.push('topic wajib diisi');\nif (!String($json.audience || '').trim()) errors.push('audience wajib diisi');\nif (!String($json.language || '').trim()) errors.push('language wajib diisi');\nconst duration = Number($json.duration_sec || 0);\nif (!(duration >= 20 && duration <= 120)) errors.push('duration_sec harus 20-120 untuk short-form');\nif (!String($json.run_id || '').trim()) errors.push('run_id belum dibuat');\nif (errors.length) throw new Error('INPUT_VALIDATION: ' + errors.join('; '));\nreturn [{ json: $json }];",
+        "onError": "continueErrorOutput"
+      }
+    },
+    {
+      "id": "fb2b1b32-15ef-4ae2-87fe-dd83477d0f7d",
+      "name": "[STATE] READY Gate",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "794f9247-3efc-4cc4-8e8f-2668820445d3",
+              "leftValue": "={{$json.status}}",
+              "rightValue": "READY",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "1b4ac00c-2f94-4200-94c9-fc204b0492f1",
+      "name": "[STATE] Idempotency Check",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst ytId = String($json.youtube_video_id || '').trim();\nconst ytStatus = String($json.youtube_status || '').toUpperCase();\nconst pubStatus = String($json.publish_status || '').toUpperCase();\nif (ytId || ytStatus === 'PUBLISHED' || pubStatus === 'COMPLETE' || pubStatus === 'PUBLISHED') {\n  return [];\n}\nreturn [{ json: $json }];",
+        "onError": "continueErrorOutput"
+      }
+    },
+    {
+      "id": "4d1bf24a-1a38-4273-abf6-bdfa62c0bbca",
+      "name": "[STATE] Set PROCESSING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "__CRED_GOOGLE_SHEETS_ID__",
+          "name": "Google account"
+        }
+      },
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_QUEUE}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "angle",
+              "displayName": "angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audience",
+              "displayName": "audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "duration_sec",
+              "displayName": "duration_sec",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tone",
+              "displayName": "tone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cta",
+              "displayName": "cta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source_notes",
+              "displayName": "source_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_style",
+              "displayName": "visual_style",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "voice",
+              "displayName": "voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_at",
+              "displayName": "publish_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_youtube",
+              "displayName": "publish_youtube",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_tiktok",
+              "displayName": "publish_tiktok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_override",
+              "displayName": "title_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_override",
+              "displayName": "description_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_override",
+              "displayName": "hashtags_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "retry_stage",
+              "displayName": "retry_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "script_voice",
+              "displayName": "script_voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "scene_plan_json",
+              "displayName": "scene_plan_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_prompts_json",
+              "displayName": "visual_prompts_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_generated",
+              "displayName": "title_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_generated",
+              "displayName": "description_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_generated",
+              "displayName": "hashtags_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audio_path",
+              "displayName": "audio_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "subtitle_path",
+              "displayName": "subtitle_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "video_path",
+              "displayName": "video_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_video_id",
+              "displayName": "youtube_video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_url",
+              "displayName": "youtube_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_publish_id",
+              "displayName": "tiktok_publish_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_status",
+              "displayName": "tiktok_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "render_status",
+              "displayName": "render_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_status",
+              "displayName": "youtube_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_status",
+              "displayName": "publish_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_stage",
+              "displayName": "error_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "content_id": "={{$json.content_id}}",
+            "status": "=PROCESSING",
+            "error_stage": "=",
+            "error_message": "=",
+            "updated_at": "={{ $now.toISOString() }}"
+          },
+          "matchingColumns": [
+            "content_id"
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "278efe9b-ac48-4b5b-9729-63b7448a75cf",
+      "name": "[STATE] Append RUN_LOG (INGEST)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "__CRED_GOOGLE_SHEETS_ID__",
+          "name": "Google account"
+        }
+      },
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_RUN_LOG}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "run_id": "={{$json.run_id}}",
+            "content_id": "={{$json.content_id}}",
+            "stage": "=INGEST",
+            "started_at": "={{$json.now_iso}}",
+            "finished_at": "=",
+            "status": "=PROCESSING",
+            "execution_id": "={{ $execution && $execution.id ? $execution.id : '' }}",
+            "message": "=row READY masuk pipeline"
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "28068698-df94-4fb4-aff4-794f317034c6",
+      "name": "[EXEC] Run WF_CONTENT_GENERATE",
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "source": "database",
+        "workflowId": "a6ab7bec-c355-4489-bef0-4c873b810ebf",
+        "mode": "once"
+      }
+    },
+    {
+      "id": "77a6d13b-e1e6-4cb2-9b7e-ef0494dfa7eb",
+      "name": "[STATE] Append RUN_LOG (COMPLETED)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1760,
+        2
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "__CRED_GOOGLE_SHEETS_ID__",
+          "name": "Google account"
+        }
+      },
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_RUN_LOG}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "run_id": "={{$json.run_id}}",
+            "content_id": "={{$json.content_id}}",
+            "stage": "=INGEST",
+            "started_at": "={{$json.now_iso}}",
+            "finished_at": "={{ $now.toISOString() }}",
+            "status": "=COMPLETED",
+            "execution_id": "={{ $execution && $execution.id ? $execution.id : '' }}",
+            "message": "=sub-workflow GENERATE selesai"
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "a71dc3a0-7642-4ae0-81c2-7c8e05a4b4bd",
+      "name": "[ERROR] Log Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst out = [];\nfor (const item of items) {\n  const err = (item.json && item.json.error) || {};\n  const orig = (item.json && item.json.itemJson) || item.json || {};\n  const contentId = String(orig.content_id || '');\n  if (!contentId) continue;\n  const msg = String(err.message || err.name || 'unknown error');\n  let stage = String(err.node || '').replace(/^\\[([^\\]]+)\\].*/, '$1') || 'UNKNOWN';\n  const stageHit = msg.match(/^(AI_VALIDATION|INPUT_VALIDATION|TTS|SUBTITLE|VISUAL|RENDER|QC|YOUTUBE|TIKTOK|AI|PLANNER|SCRIPT|METADATA):/);\n  if (stageHit) stage = stageHit[1].trim();\n  const map = { AI:'AI', AI_VALIDATION:'AI', PLANNER:'AI', SCRIPT:'AI', METADATA:'AI', INPUT_VALIDATION:'INPUT_VALIDATION', TTS:'TTS', SUBTITLE:'SUBTITLE', VISUAL:'VISUAL', RENDER:'RENDER', QC:'QC', YOUTUBE:'YOUTUBE', TIKTOK:'TIKTOK' };\n  const retry = map[stage] || stage || 'UNKNOWN';\n  out.push({ json: {\n    ...orig,\n    content_id: contentId,\n    run_id: String(orig.run_id || ''),\n    status: 'ERROR',\n    error_stage: stage,\n    retry_stage: retry,\n    error_message: String(msg) + (err.description ? ' | ' + String(err.description) : ''),\n    error_timestamp: new Date().toISOString(),\n    updated_at: new Date().toISOString(),\n  }});\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "584563e6-eca3-429b-91d6-276b15e0097b",
+      "name": "[STATE] Update Sheet (ERROR)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        320
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "__CRED_GOOGLE_SHEETS_ID__",
+          "name": "Google account"
+        }
+      },
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_QUEUE}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "angle",
+              "displayName": "angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audience",
+              "displayName": "audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "duration_sec",
+              "displayName": "duration_sec",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tone",
+              "displayName": "tone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cta",
+              "displayName": "cta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source_notes",
+              "displayName": "source_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_style",
+              "displayName": "visual_style",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "voice",
+              "displayName": "voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_at",
+              "displayName": "publish_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_youtube",
+              "displayName": "publish_youtube",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_tiktok",
+              "displayName": "publish_tiktok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_override",
+              "displayName": "title_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_override",
+              "displayName": "description_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_override",
+              "displayName": "hashtags_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "retry_stage",
+              "displayName": "retry_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "script_voice",
+              "displayName": "script_voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "scene_plan_json",
+              "displayName": "scene_plan_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_prompts_json",
+              "displayName": "visual_prompts_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_generated",
+              "displayName": "title_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_generated",
+              "displayName": "description_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_generated",
+              "displayName": "hashtags_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audio_path",
+              "displayName": "audio_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "subtitle_path",
+              "displayName": "subtitle_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "video_path",
+              "displayName": "video_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_video_id",
+              "displayName": "youtube_video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_url",
+              "displayName": "youtube_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_publish_id",
+              "displayName": "tiktok_publish_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_status",
+              "displayName": "tiktok_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "render_status",
+              "displayName": "render_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_status",
+              "displayName": "youtube_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_status",
+              "displayName": "publish_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_stage",
+              "displayName": "error_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "content_id": "={{$json.content_id}}",
+            "status": "=ERROR",
+            "error_stage": "={{$json.error_stage}}",
+            "error_message": "={{$json.error_message}}",
+            "retry_stage": "={{$json.retry_stage}}",
+            "updated_at": "={{ $now.toISOString() }}"
+          },
+          "matchingColumns": [
+            "content_id"
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "289affec-f291-4424-8639-7aa90a1ca1a3",
+      "name": "[STATE] Append RUN_LOG (ERROR)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        320
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "__CRED_GOOGLE_SHEETS_ID__",
+          "name": "Google account"
+        }
+      },
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_RUN_LOG}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "run_id": "={{$json.run_id}}",
+            "content_id": "={{$json.content_id}}",
+            "stage": "=INGEST",
+            "started_at": "={{$json.now_iso}}",
+            "finished_at": "={{ $now.toISOString() }}",
+            "status": "=ERROR",
+            "execution_id": "={{ $execution && $execution.id ? $execution.id : '' }}",
+            "message": "={{ \"[INGEST] \" + $json.error_stage + \": \" + $json.error_message }}"
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2118bcfd-6d73-4d0a-863c-d0ef2b293eee",
+      "name": "[LABEL] INPUT",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -260
+      ],
+      "parameters": {
+        "content": "Google Sheets adalah satu-satunya input manual. status=READY adalah sakelar produksi.",
+        "width": 320,
+        "height": 110
+      }
+    },
+    {
+      "id": "89a7aadf-4740-434b-9dd2-ce90c2b55535",
+      "name": "[LABEL] IDEMPOTENCY",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        760,
+        240
+      ],
+      "parameters": {
+        "content": "Jika youtube_video_id/PRESENT atau publish_status COMPLETE -> berhenti. Trigger memantau kolom status saja.",
+        "width": 320,
+        "height": 120
+      }
+    }
+  ],
+  "connections": {
+    "[INPUT] Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "[INPUT] Normalize Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[INPUT] Normalize Row": {
+      "main": [
+        [
+          {
+            "node": "[INPUT] Validate Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[INPUT] Validate Input": {
+      "main": [
+        [
+          {
+            "node": "[STATE] READY Gate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[STATE] READY Gate": {
+      "main": [
+        [
+          {
+            "node": "[STATE] Idempotency Check",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[STATE] Idempotency Check": {
+      "main": [
+        [
+          {
+            "node": "[STATE] Set PROCESSING",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[STATE] Set PROCESSING": {
+      "main": [
+        [
+          {
+            "node": "[STATE] Append RUN_LOG (INGEST)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[STATE] Append RUN_LOG (INGEST)": {
+      "main": [
+        [
+          {
+            "node": "[EXEC] Run WF_CONTENT_GENERATE",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[EXEC] Run WF_CONTENT_GENERATE": {
+      "main": [
+        [
+          {
+            "node": "[STATE] Append RUN_LOG (COMPLETED)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[STATE] Append RUN_LOG (COMPLETED)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[ERROR] Log Error": {
+      "main": [
+        [
+          {
+            "node": "[STATE] Update Sheet (ERROR)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[STATE] Update Sheet (ERROR)": {
+      "main": [
+        [
+          {
+            "node": "[STATE] Append RUN_LOG (ERROR)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

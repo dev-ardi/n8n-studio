@@ -1,0 +1,222 @@
+{
+  "name": "WF-CLIP-006 — Quality Control",
+  "nodes": [
+    {
+      "id": "a885801c-5509-46ca-bce4-a6f9164dc6a0",
+      "name": "[WEBHOOK] POST /webhook/clip-motion/qc",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "wf-clip-006-qc-wh",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "clip-motion/qc",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "0f917cdc-8d80-4123-ac1b-4e41b85fc8d1",
+      "name": "[VALIDATE] WF-CLIP-006 Quality Control Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst raw = $input.first().json || {};\nconst body = raw.body || raw;\nif (!body.job_id) {\n  throw new Error('WF-CLIP-006 Quality Control: job_id is required');\n}\nreturn [{ json: body }];"
+      }
+    },
+    {
+      "id": "5c77f58b-6d7a-4fe1-be46-3c34a731b8ef",
+      "name": "[WORKER] POST /clip/qc",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.WORKER_BASE_URL || \"http://host.docker.internal:3001\") + \"/clip/qc\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "4a2b1669-7161-48de-bcbe-9f3f62fba230",
+      "name": "[RESPONSE] Return WF-CLIP-006 Quality Control Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "6813e8aa-b707-4362-820b-cb9228038b50",
+      "name": "[CHAIN] Trigger /webhook/clip-motion/deliver",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        0
+      ],
+      "parameters": {
+        "onError": "continueRegularOutput",
+        "method": "POST",
+        "url": "={{ \"http://127.0.0.1:5678/webhook/clip-motion/deliver\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job_id: $(\"[WORKER] POST /clip/qc\").first().json.job_id, source_url: $(\"[VALIDATE] WF-CLIP-006 Quality Control Input\").first().json.source_url, max_clips: $(\"[VALIDATE] WF-CLIP-006 Quality Control Input\").first().json.max_clips, design_preset: $(\"[VALIDATE] WF-CLIP-006 Quality Control Input\").first().json.design_preset, language: $(\"[VALIDATE] WF-CLIP-006 Quality Control Input\").first().json.language, chat_id: $(\"[VALIDATE] WF-CLIP-006 Quality Control Input\").first().json.chat_id, send_telegram: $(\"[VALIDATE] WF-CLIP-006 Quality Control Input\").first().json.send_telegram, auto_chain: $(\"[VALIDATE] WF-CLIP-006 Quality Control Input\").first().json.auto_chain }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "3d1d529e-5a80-44a2-8210-d5629818705b",
+      "name": "[GATE] Continue Pipeline Chain?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        900,
+        140
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "262a4cd1-8445-46be-a635-e31986ecdc1f",
+              "leftValue": "={{ $(\"[VALIDATE] WF-CLIP-006 Quality Control Input\").first().json.auto_chain !== false }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e793f40e-2386-4bff-a279-2e30d7dc8525",
+              "leftValue": "={{ Boolean($(\"[WORKER] POST /clip/qc\").first().json.success) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "[WEBHOOK] POST /webhook/clip-motion/qc": {
+      "main": [
+        [
+          {
+            "node": "[VALIDATE] WF-CLIP-006 Quality Control Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[VALIDATE] WF-CLIP-006 Quality Control Input": {
+      "main": [
+        [
+          {
+            "node": "[WORKER] POST /clip/qc",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[WORKER] POST /clip/qc": {
+      "main": [
+        [
+          {
+            "node": "[RESPONSE] Return WF-CLIP-006 Quality Control Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[RESPONSE] Return WF-CLIP-006 Quality Control Result": {
+      "main": [
+        [
+          {
+            "node": "[GATE] Continue Pipeline Chain?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[GATE] Continue Pipeline Chain?": {
+      "main": [
+        [
+          {
+            "node": "[CHAIN] Trigger /webhook/clip-motion/deliver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

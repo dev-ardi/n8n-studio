@@ -1,0 +1,21 @@
+{
+  "loudness_normalization": {
+    "enabled": true,
+    "filter": "loudnorm=I=-16:TP=-1.5:LRA=11"
+  },
+  "voice_clarity_eq": {
+    "enabled": true,
+    "highpass_hz": 80,
+    "presence_boost_hz": 3200,
+    "presence_gain_db": 1.8
+  },
+  "ambient_bgm": {
+    "enabled": true,
+    "ducking_db": -18,
+    "license": "100% procedural synthesized ambient chord pad (royalty-free internal synthesis)"
+  },
+  "fade": {
+    "fade_in_sec": 0.2,
+    "fade_out_sec": 0.35
+  }
+}

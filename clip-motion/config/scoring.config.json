@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "formula": "(Hook * 0.25) + (Emotion * 0.20) + (Information * 0.20) + (Story * 0.15) + (Curiosity * 0.10) + (Visual * 0.10)",
+  "weights": {
+    "hook_score": 0.25,
+    "emotional_impact": 0.20,
+    "information_value": 0.20,
+    "story_completeness": 0.15,
+    "curiosity_gap": 0.10,
+    "visual_potential": 0.10
+  },
+  "scale": {
+    "min": 0,
+    "max": 100
+  },
+  "thresholds": {
+    "min_overall_score": 68.0,
+    "high_potential_score": 78.0,
+    "min_story_completeness": 55.0,
+    "min_hook_score": 60.0
+  },
+  "terminology": {
+    "score_label": "Engagement Potential Score",
+    "disclaimer": "Engagement potential is an editorial and acoustic prediction, not a guarantee of viral performance."
+  }
+}

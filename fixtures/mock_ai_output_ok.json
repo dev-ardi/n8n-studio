@@ -1,0 +1,31 @@
+{
+  "hook": "Pernah kepikiran kenapa langit hampir selalu terlihat biru?",
+  "core_message": "Cahaya biru lebih mudah tersebar oleh molekul di atmosfer.",
+  "key_points": [
+    "Cahaya Matahari sebenarnya terdiri dari banyak warna",
+    "Atmosfer menyebarkan warna dengan kekuatan berbeda",
+    "Cahaya biru lebih mudah tersebar"
+  ],
+  "structure": ["hook", "explanation", "example", "cta"],
+  "fact_notes": ["Rayleigh scattering (sumber: NASA)"],
+  "narration": "Pernah kepikiran kenapa langit terlihat biru? Cahaya matahari berisi banyak warna. Atmosfer menyebarkan warna biru paling kuat. Itu kenapa kita melihat langit biru. Follow untuk fakta sains berikutnya.",
+  "caption_lines": [
+    "Kenapa langit biru?",
+    "Cahaya matahari berisi banyak warna",
+    "Atmosfer menyebar biru paling kuat",
+    "Follow untuk fakta sains!"
+  ],
+  "estimated_duration_sec": 44,
+  "scenes": [
+    { "scene_id": 1, "duration_sec": 5, "visual_type": "image", "prompt": "vertical cinematic blue sky over tropical field, documenter style", "motion": "slow_zoom_in", "on_screen_text": "" },
+    { "scene_id": 2, "duration_sec": 6, "visual_type": "image", "prompt": "simple scientific drawing of sunlight entering earth atmosphere, blue light scattering", "motion": "slow_pan", "on_screen_text": "" },
+    { "scene_id": 3, "duration_sec": 6, "visual_type": "image", "prompt": "molecule diagram showing rayleigh scattering, educational illustration", "motion": "slow_zoom_in", "on_screen_text": "" },
+    { "scene_id": 4, "duration_sec": 6, "visual_type": "image", "prompt": "student looking up at sky, curious expression, documentary style", "motion": "ken_burns", "on_screen_text": "" },
+    { "scene_id": 5, "duration_sec": 6, "visual_type": "image", "prompt": "sunlight spectrum prism rainbow showing all colors, education", "motion": "pan_left", "on_screen_text": "" },
+    { "scene_id": 6, "duration_sec": 6, "visual_type": "image", "prompt": "clear blue sky with soft clouds, calming nature, vertical", "motion": "slow_zoom_out", "on_screen_text": "" },
+    { "scene_id": 7, "duration_sec": 5, "visual_type": "image", "prompt": "follow subscribe callout for science education channel, minimal", "motion": "none", "on_screen_text": "Follow!" }
+  ],
+  "title": "Kenapa Langit Berwarna Biru?",
+  "description": "Penjelasan singkat kenapa langit terlihat biru, dengan analogi sederhana untuk pelajar SMP.",
+  "hashtags": ["edukasi", "sains", "fakta", "bumi"]
+}

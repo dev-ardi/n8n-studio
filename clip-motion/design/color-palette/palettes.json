@@ -1,0 +1,79 @@
+{
+  "podcast_highlight": {
+    "primary": "#FFE500",
+    "secondary": "#FACC15",
+    "bg": "#0F172A",
+    "text": "#FFFFFF",
+    "ass_primary": "&H00FFFFFF",
+    "ass_highlight": "&H0000E5FF",
+    "ass_highlight_text": "&H00000000",
+    "ass_highlight_bg": "&H0000E5FF",
+    "ass_back": "&HC02A170F"
+  },
+  "educational_highlight": {
+    "primary": "#00D4FF",
+    "secondary": "#38BDF8",
+    "bg": "#060B19",
+    "text": "#FFFFFF",
+    "ass_primary": "&H00FFFFFF",
+    "ass_highlight": "&H00FFD400",
+    "ass_highlight_text": "&H00FFD400",
+    "ass_highlight_bg": "&H00FFD400",
+    "ass_back": "&HC0190B06"
+  },
+  "movie_clip": {
+    "primary": "#FACC15",
+    "secondary": "#FB923C",
+    "bg": "#09090B",
+    "text": "#FFFFFF",
+    "ass_primary": "&H00FFFFFF",
+    "ass_highlight": "&H0015CCFA",
+    "ass_highlight_text": "&H0015CCFA",
+    "ass_highlight_bg": "&H0015CCFA",
+    "ass_back": "&HC00B0909"
+  },
+  "cinematic_storytelling": {
+    "primary": "#FACC15",
+    "secondary": "#FDA4AF",
+    "bg": "#09090B",
+    "text": "#FFFFFF",
+    "ass_primary": "&H00FFFFFF",
+    "ass_highlight": "&H0015CCFA",
+    "ass_highlight_text": "&H0015CCFA",
+    "ass_highlight_bg": "&H0015CCFA",
+    "ass_back": "&HC00B0909"
+  },
+  "motivational_highlight": {
+    "primary": "#FFE500",
+    "secondary": "#34D399",
+    "bg": "#091512",
+    "text": "#FFFFFF",
+    "ass_primary": "&H00FFFFFF",
+    "ass_highlight": "&H0000E5FF",
+    "ass_highlight_text": "&H00000000",
+    "ass_highlight_bg": "&H0000E5FF",
+    "ass_back": "&HC0121509"
+  },
+  "business_finance": {
+    "primary": "#00D4FF",
+    "secondary": "#38BDF8",
+    "bg": "#0A1118",
+    "text": "#FFFFFF",
+    "ass_primary": "&H00FFFFFF",
+    "ass_highlight": "&H00FFD400",
+    "ass_highlight_text": "&H00FFD400",
+    "ass_highlight_bg": "&H00FFD400",
+    "ass_back": "&HC018110A"
+  },
+  "minimalist_premium": {
+    "primary": "#FFE500",
+    "secondary": "#94A3B8",
+    "bg": "#090A0F",
+    "text": "#FFFFFF",
+    "ass_primary": "&H00FFFFFF",
+    "ass_highlight": "&H0000E5FF",
+    "ass_highlight_text": "&H00000000",
+    "ass_highlight_bg": "&H0000E5FF",
+    "ass_back": "&HC00F0A09"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "hook": "",
+  "core_message": "pesan inti",
+  "narration": "naskah singkat",
+  "estimated_duration_sec": 0,
+  "scenes": [{ "scene_id": 1, "duration_sec": 4, "visual_type": "image", "prompt": "prompt valid", "motion": "nope_motion" }],
+  "title": ""
+}

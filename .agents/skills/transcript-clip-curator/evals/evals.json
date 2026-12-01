@@ -1,0 +1,23 @@
+{
+  "skill_name": "transcript-clip-curator",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Dari link podcast YouTube ini (tanpa timestamp), pilihkan 3 klip terbaik yang transkripnya paling menarik dan utuh konteksnya untuk dijadikan Shorts/TikTok.",
+      "expected_output": "3 non-overlapping 20-60s clips selected purely via transcript interaction signals (hooks, contrarian insights, complete micro-narratives), zero dangling openers, podcast_highlight preset, and clear reasoning per clip.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Ambil 5 klip edukasi paling padat informasi dari video panjang tentang sains/AI ini tanpa saya kasih menit awalnya.",
+      "expected_output": "5 non-overlapping educational clips with strong question/fact hooks, educational_highlight preset (Press Start 2P + bright blue highlight), word-boundary snapping, and complete explanations.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Kalau saya kasih menit eksplisit 01:06:00 sampai 01:08:00, pastikan mode manual tetap dipakai dan tidak diganti oleh auto-curator.",
+      "expected_output": "Manual timestamp mode strictly preserved (01:06:00 - 01:08:00) without auto-replacing the user's chosen range.",
+      "files": []
+    }
+  ]
+}

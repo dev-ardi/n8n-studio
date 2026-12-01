@@ -1,0 +1,63 @@
+{
+  "module": "clip-motion",
+  "version": "1.0.0",
+  "studio_name": "Cimosphere AI Content Studio",
+  "id_prefix": "CLIP-",
+  "concurrency": {
+    "max_concurrent_renders": 1,
+    "max_concurrent_transcriptions": 1,
+    "job_timeout_seconds": 900,
+    "max_retries": 2
+  },
+  "acquisition": {
+    "supported_platforms": ["youtube", "tiktok", "direct_url", "local_file"],
+    "max_source_duration_seconds": 7200,
+    "preferred_format": "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/best[height<=1080][ext=mp4]/best",
+    "reuse_cached_source": true,
+    "cache_ttl_hours": 168
+  },
+  "transcription": {
+    "engine": "faster-whisper",
+    "model_size": "base",
+    "compute_type_cuda": "float16",
+    "compute_type_cpu": "int8",
+    "word_timestamps": true,
+    "vad_filter": true,
+    "fallback_language": "id"
+  },
+  "clip_selection": {
+    "default_max_clips": 3,
+    "min_clip_duration_sec": 12,
+    "target_min_duration_sec": 18,
+    "target_max_duration_sec": 60,
+    "max_clip_duration_sec": 90,
+    "lead_in_padding_sec": 0.25,
+    "tail_out_padding_sec": 0.4,
+    "max_overlap_ratio": 0.15
+  },
+  "rendering": {
+    "width": 1080,
+    "height": 1920,
+    "aspect_ratio": "9:16",
+    "fps": 30,
+    "video_codec": "libx264",
+    "video_preset": "medium",
+    "video_profile": "high",
+    "video_level": "4.2",
+    "pixel_format": "yuv420p",
+    "crf": 18,
+    "maxrate": "10M",
+    "bufsize": "20M",
+    "scale_flags": "lanczos+accurate_rnd+full_chroma_int",
+    "audio_codec": "aac",
+    "audio_bitrate": "192k",
+    "audio_sample_rate": 48000,
+    "target_lufs": -16.0
+  },
+  "retention_policy": {
+    "keep_final_exports": true,
+    "keep_transcripts": true,
+    "keep_source_cache_days": 7,
+    "cleanup_temp_after_verified_upload": true
+  }
+}

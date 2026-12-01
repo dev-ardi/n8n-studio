@@ -1,0 +1,58 @@
+{
+  "scoring_version": "1.0.0",
+  "updated_at": "2026-11-23T11:15:05.951Z",
+  "preferences": {
+    "preferred_min_duration_sec": 18,
+    "preferred_max_duration_sec": 60,
+    "preferred_hook_types": [
+      "surprising_statement",
+      "provocative_question",
+      "unusual_fact"
+    ],
+    "preferred_presets_by_category": {
+      "podcast": "podcast_highlight",
+      "education": "educational_highlight",
+      "motivation": "motivational_highlight",
+      "storytelling": "cinematic_storytelling",
+      "business": "business_finance",
+      "minimalist": "minimalist_premium"
+    }
+  },
+  "approved_clips": [
+    {
+      "job_id": "CLIP-001",
+      "clip_id": "clip_01",
+      "approval": "approved",
+      "feedback": "Hook gravitasi sangat jelas, subtitle word-highlight presisi.",
+      "preferred_preset": "educational_highlight",
+      "recorded_at": "2026-11-23T11:07:25.345Z"
+    },
+    {
+      "job_id": "CLIP-001",
+      "clip_id": "clip_01",
+      "approval": "approved",
+      "feedback": "Hook gravitasi sangat jelas, subtitle word-highlight presisi.",
+      "preferred_preset": "educational_highlight",
+      "recorded_at": "2026-11-23T11:15:05.951Z"
+    }
+  ],
+  "rejected_clips": [],
+  "editing_corrections": [
+    {
+      "job_id": "CLIP-001",
+      "clip_id": "clip_01",
+      "approval": "approved",
+      "feedback": "Hook gravitasi sangat jelas, subtitle word-highlight presisi.",
+      "preferred_preset": "educational_highlight",
+      "recorded_at": "2026-11-23T11:07:25.345Z"
+    },
+    {
+      "job_id": "CLIP-001",
+      "clip_id": "clip_01",
+      "approval": "approved",
+      "feedback": "Hook gravitasi sangat jelas, subtitle word-highlight presisi.",
+      "preferred_preset": "educational_highlight",
+      "recorded_at": "2026-11-23T11:15:05.951Z"
+    }
+  ]
+}

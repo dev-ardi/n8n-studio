@@ -1,0 +1,31 @@
+{
+  "fonts_dir": "clip-motion/assets/fonts",
+  "force_subtitle_uppercase": true,
+  "categories": {
+    "movie": {
+      "subtitle_font": "Luckiest Guy",
+      "fallback": "Impact, Arial Black, sans-serif"
+    },
+    "educational": {
+      "subtitle_font": "Press Start 2P",
+      "fallback": "Consolas, Courier New, monospace",
+      "highlight_color": "#00D4FF"
+    },
+    "podcast": {
+      "heading_font": "Vogue",
+      "heading_fallback": "Bodoni Moda, Playfair Display, Georgia, serif",
+      "subtitle_font_combo": ["Vogue", "Impact"],
+      "subtitle_fallback_combo": ["Bodoni Moda", "Impact"],
+      "highlight_bg": "#FFE500",
+      "highlight_text": "#000000"
+    }
+  },
+  "sizes": {
+    "category_tag": 22,
+    "hook_headline": 42,
+    "subtitle_main_movie": 58,
+    "subtitle_main_educational": 34,
+    "subtitle_main_podcast": 58,
+    "source_attribution": 21
+  }
+}

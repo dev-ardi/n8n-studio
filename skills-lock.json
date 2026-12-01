@@ -1,0 +1,116 @@
+{
+  "version": 2,
+  "skills": {
+    "add-byok-provider": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/add-byok-provider/SKILL.md",
+      "computedHash": "8fca2ff1855c75b279e4704d45432acfec253f17f84584d6d60d70232c942348"
+    },
+    "find-skills": {
+      "source": "vercel-labs/skills",
+      "commit": "57217cf86ba38148a57af9e90d14a4c049558330",
+      "sourceType": "github",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "computedHash": "7bc223e2aafbdbf6e50ea243ba6ef67fe432bb069ab439fea0390795dac0bf7f"
+    },
+    "odui-apply": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/odui-apply/SKILL.md",
+      "computedHash": "68f899f1a3417a4e95e074623956271efb409460f32f5fb1135ff2494e2e0275"
+    },
+    "odui-build": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/odui-build/SKILL.md",
+      "computedHash": "f9f51dcdab945512a4c2f5321789e81b32c7dc1406f0483695c665bee788b2c3"
+    },
+    "odui-check": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/odui-check/SKILL.md",
+      "computedHash": "7692f2da7e6c4db94b20467a6e6c0216849ef6a667a52c195124fc2d8ed2b6ce"
+    },
+    "odui-dev": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": ".agents/skills/odui-dev/SKILL.md",
+      "computedHash": "0c0fd93c9c0ae964e39a6be20001d5c9c94a95f51d060b79c4939e7880a9da36"
+    },
+    "openmotion": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": "skills/openmotion/SKILL.md",
+      "computedHash": "5927786406c25b10fcabf1da1b8ce954795dbb18bef11f89044c3449a7796596"
+    },
+    "openmotion-design": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": "skills/openmotion-design/SKILL.md",
+      "computedHash": "f307d3c689a2636f2118e2445edc2d45e6ebcaf4ab52d7368b5148731a5a2034"
+    },
+    "openmotion-director": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": "skills/openmotion-director/SKILL.md",
+      "computedHash": "2ff6f582b1ca629499bbb2a2e03a84f3fd1f0475fe08a9aecc69bcbfcb4c1b0f"
+    },
+    "openmotion-game": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": "skills/openmotion-game/SKILL.md",
+      "computedHash": "966c223907d43b5edbc9f1137aa633b112d0ddea0509039090572d644b6ea074"
+    },
+    "openmotion-media": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": "skills/openmotion-media/SKILL.md",
+      "computedHash": "21815eb9b6de6d4fab3746cbb59b655c7e42c7069f6332b1a3a943b853f2bce0"
+    },
+    "openmotion-production": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": "skills/openmotion-production/SKILL.md",
+      "computedHash": "b988f4e0c666b4cfba664cee1bd45931fc421205358328e8ed344a8fa744f612"
+    },
+    "openmotion-recreate": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": "skills/openmotion-recreate/SKILL.md",
+      "computedHash": "424d5406ae02e413c5afcb02baebb0515c2d6d80e3f070f0c05b0e7516894b04"
+    },
+    "openmotion-template-to-video": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": "skills/openmotion-template-to-video/SKILL.md",
+      "computedHash": "f7cb2275e321e45ecb2718efa769bf1897e843bcf3cccfaf82e3e88fcd0468fc"
+    },
+    "openmotion-video-to-template": {
+      "source": "nexu-io/openmotion",
+      "commit": "af77bd90918803ea3606abddfe27eb6ef03cbb30",
+      "sourceType": "github",
+      "skillPath": "skills/openmotion-video-to-template/SKILL.md",
+      "computedHash": "14a575bb6a2bbc35a5eab050c0292041b8644bf93b825fe97ba2dbd6acadb8e9"
+    },
+    "skill-creator": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "skillPath": "skills/skill-creator/SKILL.md",
+      "computedHash": "2d7f889e6ae93c6c27d699856942c336b5b8644537496987d5571043d059b1dc"
+    }
+  }
+}

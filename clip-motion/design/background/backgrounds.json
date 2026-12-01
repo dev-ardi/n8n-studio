@@ -1,0 +1,12 @@
+{
+  "blur_backdrop": {
+    "enabled": true,
+    "luma_radius": 28,
+    "luma_power": 2,
+    "darken_overlay_opacity": 0.55
+  },
+  "top_bottom_vignette": {
+    "top_height_px": 340,
+    "bottom_height_px": 560
+  }
+}

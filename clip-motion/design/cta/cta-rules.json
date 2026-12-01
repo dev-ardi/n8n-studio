@@ -1,0 +1,21 @@
+{
+  "opening_hook_banner": {
+    "enabled": true,
+    "y_top": 165,
+    "max_words": 8,
+    "show_category_badge": true,
+    "brand_promo_allowed": false
+  },
+  "ending_cta_pill": {
+    "enabled": false,
+    "forbid_cimosphere_promo": true
+  },
+  "source_attribution_footer": {
+    "enabled": true,
+    "y_pos": 1705,
+    "margin_v": 195,
+    "font_size": 21,
+    "show_throughout": true,
+    "format": "SOURCE: {speaker_or_url}"
+  }
+}

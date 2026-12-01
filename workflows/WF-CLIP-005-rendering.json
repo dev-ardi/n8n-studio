@@ -1,0 +1,222 @@
+{
+  "name": "WF-CLIP-005 — Rendering",
+  "nodes": [
+    {
+      "id": "0e712c03-76a5-47ec-8684-3f0af0642595",
+      "name": "[WEBHOOK] POST /webhook/clip-motion/render",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "wf-clip-005-render-wh",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "clip-motion/render",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "cd58790f-57cf-49e3-8c63-9d1eebe7867a",
+      "name": "[VALIDATE] WF-CLIP-005 Rendering Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst raw = $input.first().json || {};\nconst body = raw.body || raw;\nif (!body.job_id) {\n  throw new Error('WF-CLIP-005 Rendering: job_id is required');\n}\nreturn [{ json: body }];"
+      }
+    },
+    {
+      "id": "0a916c25-85be-4ded-a0e1-daaeb3ce5257",
+      "name": "[WORKER] POST /clip/render",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.WORKER_BASE_URL || \"http://host.docker.internal:3001\") + \"/clip/render\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "0e4f4d45-2908-4abd-b4c0-1b63bc7a0ea6",
+      "name": "[RESPONSE] Return WF-CLIP-005 Rendering Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "1f7681c1-f2ae-42b1-8ea7-d660157cbfa9",
+      "name": "[CHAIN] Trigger /webhook/clip-motion/qc",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        0
+      ],
+      "parameters": {
+        "onError": "continueRegularOutput",
+        "method": "POST",
+        "url": "={{ \"http://127.0.0.1:5678/webhook/clip-motion/qc\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job_id: $(\"[WORKER] POST /clip/render\").first().json.job_id, source_url: $(\"[VALIDATE] WF-CLIP-005 Rendering Input\").first().json.source_url, max_clips: $(\"[VALIDATE] WF-CLIP-005 Rendering Input\").first().json.max_clips, design_preset: $(\"[VALIDATE] WF-CLIP-005 Rendering Input\").first().json.design_preset, language: $(\"[VALIDATE] WF-CLIP-005 Rendering Input\").first().json.language, chat_id: $(\"[VALIDATE] WF-CLIP-005 Rendering Input\").first().json.chat_id, send_telegram: $(\"[VALIDATE] WF-CLIP-005 Rendering Input\").first().json.send_telegram, auto_chain: $(\"[VALIDATE] WF-CLIP-005 Rendering Input\").first().json.auto_chain }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "976e70d8-237f-4f29-bd9c-337105ed5fe7",
+      "name": "[GATE] Continue Pipeline Chain?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        900,
+        140
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "0ef6a45c-e3c5-4afb-b8e1-60fa366a2800",
+              "leftValue": "={{ $(\"[VALIDATE] WF-CLIP-005 Rendering Input\").first().json.auto_chain !== false }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "ad863f6f-6db8-467c-a871-a158061f86b5",
+              "leftValue": "={{ Boolean($(\"[WORKER] POST /clip/render\").first().json.success) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "[WEBHOOK] POST /webhook/clip-motion/render": {
+      "main": [
+        [
+          {
+            "node": "[VALIDATE] WF-CLIP-005 Rendering Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[VALIDATE] WF-CLIP-005 Rendering Input": {
+      "main": [
+        [
+          {
+            "node": "[WORKER] POST /clip/render",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[WORKER] POST /clip/render": {
+      "main": [
+        [
+          {
+            "node": "[RESPONSE] Return WF-CLIP-005 Rendering Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[RESPONSE] Return WF-CLIP-005 Rendering Result": {
+      "main": [
+        [
+          {
+            "node": "[GATE] Continue Pipeline Chain?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[GATE] Continue Pipeline Chain?": {
+      "main": [
+        [
+          {
+            "node": "[CHAIN] Trigger /webhook/clip-motion/qc",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

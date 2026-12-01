@@ -1,0 +1,210 @@
+{
+  "id": "cimo-stat-0003-4000-8000-000000000003",
+  "name": "WF_CIMOSPHERE_STATUS",
+  "nodes": [
+    {
+      "id": "e2238b8f-9699-41eb-8556-028113b98edd",
+      "name": "[WEBHOOK] GET /webhook/cimosphere/status",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "cimosphere-status-webhook",
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "cimosphere/status",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "828f9430-b211-4db8-b0bd-472f022fe879",
+      "name": "[AUTH] Verify Token & Query Param",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const $json = ($input && $input.first() && $input.first().json) ? $input.first().json : {};\n\nconst headers = $json.headers || {};\nconst query = $json.query || {};\n\nconst providedToken = String(\n  headers['x-cimosphere-token'] ||\n  headers['X-Cimosphere-Token'] ||\n  ''\n).trim();\nconst expectedToken = String($env.N8N_WEBHOOK_TOKEN || $env.HERMES_N8N_WEBHOOK_TOKEN || '').trim();\n\nif (!expectedToken || !providedToken || providedToken !== expectedToken) {\n  return [{\n    json: {\n      __valid: false,\n      __httpStatus: 401,\n      responseBody: {\n        success: false,\n        error: 'Unauthorized: invalid or missing X-Cimosphere-Token header.'\n      }\n    }\n  }];\n}\n\nconst contentId = String(query.content_id || '').trim();\nif (!contentId) {\n  return [{\n    json: {\n      __valid: false,\n      __httpStatus: 400,\n      responseBody: {\n        success: false,\n        error: 'Missing required query parameter: content_id'\n      }\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    __valid: true,\n    content_id: contentId\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "46df8f55-6326-4478-bfb2-382cfda8c093",
+      "name": "[GATE] Valid Status Query?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "84c66381-a173-4328-81e5-105b25525940",
+              "leftValue": "={{$json.__valid}}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "f3dc0fee-d65b-4f19-a1d5-880fb9280af1",
+      "name": "[SHEETS] Read CONTENT_QUEUE Row",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        -80
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "onError": "continueRegularOutput",
+        "method": "GET",
+        "url": "={{ ($env.WORKER_BASE_URL || \"http://host.docker.internal:3001\") + \"/sheets/status?content_id=\" + encodeURIComponent($json.content_id) }}",
+        "options": {
+          "timeout": 10000
+        }
+      }
+    },
+    {
+      "id": "8eefb092-ac14-477d-bed1-e7a2f3ba71e0",
+      "name": "[FORMAT] Build Status Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -80
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const $json = ($input && $input.first() && $input.first().json) ? $input.first().json : {};\n\nconst requestedId = $('[AUTH] Verify Token & Query Param').first().json.content_id;\nconst row = $json || {};\n\nif (!row.content_id || row.success === false) {\n  return [{\n    json: {\n      __httpStatus: 404,\n      responseBody: {\n        success: false,\n        content_id: requestedId,\n        error: 'Content ID not found in CONTENT_QUEUE'\n      }\n    }\n  }];\n}\n\nconst statusToStage = {\n  DRAFT: 'DRAFT',\n  QUEUED: 'QUEUED',\n  GENERATING: 'LLM_GENERATION',\n  RENDERING: row.stage || 'RENDERING',\n  REVIEW_PENDING: 'COMPLETED_IN_DRIVE_REVIEW',\n  APPROVED: 'APPROVED',\n  REJECTED: 'REJECTED',\n  FAILED: row.error_stage || 'FAILED'\n};\n\nreturn [{\n  json: {\n    __httpStatus: 200,\n    responseBody: {\n      success: true,\n      row_number: row.row_number || null,\n      content_id: row.content_id,\n      topic: row.topic || '',\n      duration_sec: Number(row.duration_sec || 0),\n      status: row.status || 'UNKNOWN',\n      stage: statusToStage[row.status] || row.stage || row.status || 'UNKNOWN',\n      progress_percent: typeof row.progress_percent === 'number' ? row.progress_percent : (row.status === 'REVIEW_PENDING' ? 100 : 0),\n      progress_detail: row.progress_detail || '',\n      visual_style: row.visual_style || '',\n      export_video_path: row.export_video_path || null,\n      approval_status: row.approval_status || '',\n      drive_folder_id: row.drive_folder_id || '',\n      drive_file_id: row.drive_file_id || '',\n      drive_video_url: row.drive_video_url || '',\n      error_stage: row.error_stage || null,\n      error_message: row.error_message || null,\n      created_at: row.created_at || null,\n      updated_at: row.updated_at || null\n    }\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "4d9aa8df-cddd-4706-81a7-3731d45f7bac",
+      "name": "[RESPONSE] Return Status JSON",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        -80
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.responseBody) }}",
+        "options": {
+          "responseCode": "={{ $json.__httpStatus || 200 }}"
+        }
+      }
+    },
+    {
+      "id": "c86d5f94-8ba9-44d2-88c9-845ce9d2201c",
+      "name": "[RESPONSE] Reject Unauthorized/Invalid",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        140
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.responseBody) }}",
+        "options": {
+          "responseCode": "={{ $json.__httpStatus || 401 }}"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "[WEBHOOK] GET /webhook/cimosphere/status": {
+      "main": [
+        [
+          {
+            "node": "[AUTH] Verify Token & Query Param",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[AUTH] Verify Token & Query Param": {
+      "main": [
+        [
+          {
+            "node": "[GATE] Valid Status Query?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[GATE] Valid Status Query?": {
+      "main": [
+        [
+          {
+            "node": "[SHEETS] Read CONTENT_QUEUE Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[RESPONSE] Reject Unauthorized/Invalid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[SHEETS] Read CONTENT_QUEUE Row": {
+      "main": [
+        [
+          {
+            "node": "[FORMAT] Build Status Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[FORMAT] Build Status Response": {
+      "main": [
+        [
+          {
+            "node": "[RESPONSE] Return Status JSON",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

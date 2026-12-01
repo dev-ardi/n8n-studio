@@ -1,0 +1,24 @@
+{
+  "version": "2.0.0",
+  "pipeline": "clip-motion",
+  "enabled": false,
+  "promotional_cta_enabled": false,
+  "forbid_brand_promo_cta": true,
+  "voiceover_cta_enabled": false,
+  "forbidden_phrases": [
+    "follow cimosphere",
+    "ikuti cimosphere",
+    "subscribe cimosphere",
+    "cimosphere closing vo"
+  ],
+  "source_attribution": {
+    "enabled": true,
+    "prefix": "SOURCE:",
+    "position": "bottom",
+    "margin_v": 195,
+    "font_size": 21,
+    "max_chars": 84,
+    "prefer_url_and_speaker": true,
+    "never_obstruct_subtitles": true
+  }
+}

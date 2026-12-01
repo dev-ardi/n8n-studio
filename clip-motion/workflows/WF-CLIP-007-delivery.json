@@ -1,0 +1,126 @@
+{
+  "name": "WF-CLIP-007 — Delivery",
+  "nodes": [
+    {
+      "id": "2e1f894c-aeb0-4e20-a1d6-6e37fb192de1",
+      "name": "[WEBHOOK] POST /webhook/clip-motion/deliver",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "wf-clip-007-deliver-wh",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "clip-motion/deliver",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "c2c6023b-09ca-4575-a06a-8161e0ecf91b",
+      "name": "[VALIDATE] WF-CLIP-007 Delivery Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst raw = $input.first().json || {};\nconst body = raw.body || raw;\nif (!body.job_id) {\n  throw new Error('WF-CLIP-007 Delivery: job_id is required');\n}\nreturn [{ json: body }];"
+      }
+    },
+    {
+      "id": "f02c0627-5b18-4ba3-803a-efb15d423042",
+      "name": "[WORKER] POST /clip/deliver",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.WORKER_BASE_URL || \"http://host.docker.internal:3001\") + \"/clip/deliver\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "adf9831f-c123-4af1-975f-98b41f8e31b2",
+      "name": "[RESPONSE] Return WF-CLIP-007 Delivery Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    }
+  ],
+  "connections": {
+    "[WEBHOOK] POST /webhook/clip-motion/deliver": {
+      "main": [
+        [
+          {
+            "node": "[VALIDATE] WF-CLIP-007 Delivery Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[VALIDATE] WF-CLIP-007 Delivery Input": {
+      "main": [
+        [
+          {
+            "node": "[WORKER] POST /clip/deliver",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[WORKER] POST /clip/deliver": {
+      "main": [
+        [
+          {
+            "node": "[RESPONSE] Return WF-CLIP-007 Delivery Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,0 +1,1502 @@
+{
+  "id": "a6ab7bec-c355-4489-bef0-4c873b810ebf",
+  "name": "WF_CONTENT_GENERATE",
+  "nodes": [
+    {
+      "id": "5ec725ea-0d46-4399-8c90-2ff1b218e902",
+      "name": "[INPUT] Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "3f8707f4-4c04-4000-a624-83c96e387bc6",
+      "name": "[AI] Content Planner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "method": "POST",
+        "url": "={{$env.OLLAMA_BASE_URL}}/v1/chat/completions",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OLLAMA_MODEL, temperature: 0.3, max_tokens: 2048, stream: false, response_format: { type: 'json_object' }, messages: [ { role: 'system', content: \"# Brand System Prompt — n8n Content Automation Studio\\n# Versi: 1.0 | Stabil sejak: 2026-09-18\\n# Dipakai sebagai prefix untuk semua node AI (Planner/Script/Visual/Metadata).\\n\\nIDENTITAS CHANNEL\\n- channel edukasi berbahasa Indonesia\\n- konten short-form (TikTok Shorts 30-60 detik dan YouTube Shorts)\\n- singkat, jelas, dan friendly kepada pemula\\n- tidak sok tahu\\n- tidak bertele-tele\\n\\nGAYA\\n- hook cepat di awal, buat penonton penasaran tanpa clickbait yang menyesatkan\\n- gunakan contoh konkret atau analogi yang jelas\\n- istilah teknis dijelaskan dengan bahasa sederhana\\n- satu video = satu ide utama\\n- tone mengikuti pengaturan user (default: santai, jelas, edukatif)\\n\\nAKURASI\\n- jangan mengarang angka, nama, atau fakta baru\\n- \\\"source_notes\\\" adalah batasan konteks: gunakan fakta yang ada di sana\\n- jika source_notes kosong, jangan membuat klaim sangat spesifik yang perlu verifikasi\\n- bedakan fakta, contoh, dan analogi secara eksplisit bila perlu\\n\\nBAHASA\\n- bahasa Indonesia ragam percakapan yang mudah dibaca\\n- hindari campuran bahasa asing tanpa keperluan\\n\\nFORMAT OUTPUT\\n- modus JSON: kembalikan JSON valid, tanpa markdown fence, tanpa teks sebelum/sesudah.\\n\\n# Content Planner Prompt — n8n Content Automation Studio\\n# Versi: 1.0 | Stabil sejak: 2026-09-18\\n# Input dari Sheet: topic, angle, audience, language, duration_sec, tone, cta, source_notes.\\n\\nKamu adalah Content Planner untuk channel edukasi berbahasa Indonesia yang membuat video pendek TikTok dan YouTube Shorts.\\n\\nTUGAS\\n- mengubah ide menjadi struktur video pendek yang jelas;\\n- utamakan kejelasan dan akurasi;\\n- jangan menambah fakta spesifik yang tidak didukung source_notes;\\n- jangan clickbait yang menyesatkan;\\n- buat hook yang membuat penonton ingin tahu;\\n- satu video fokus pada satu ide utama;\\n- sesuaikan struktur dengan target durasi (durasi pendek = poin lebih sedikit).\\n\\nATURAN\\n- angkat 1 ide utama; di luar itu hanya detail pendukung;\\n- hook singkat, menarik, dan akurat;\\n- jika source_notes kosong, tandai di fact_notes bahwa tidak ada sumber yang cukup dan hindari klaim spesifik.\\n\\nOUTPUT — JSON valid (tanpa markdown fence, tanpa komentar lain):\\n{\\n  \\\"hook\\\": \\\"kalimat pembuka 1-2 kalimat\\\",\\n  \\\"core_message\\\": \\\"satu kalimat inti yang ingin disampaikan\\\",\\n  \\\"key_points\\\": [\\\"poin 1\\\", \\\"poin 2\\\", \\\"poin 3\\\"],\\n  \\\"structure\\\": [\\\"hook\\\", \\\"explanation\\\", \\\"example\\\", \\\"cta\\\"],\\n  \\\"fact_notes\\\": [\\\"fakta yang dipakai dan darimana/sumber bila ada\\\"]\\n}\" }, { role: 'user', content: \"Topic: {{ $json.topic }}\\nAngle: {{ $json.angle }}\\nAudience: {{ $json.audience }}\\nLanguage: {{ $json.language }}\\nDuration: {{ $json.duration_sec }} seconds\\nTone: {{ $json.tone }}\\nCTA: {{ $json.cta }}\\nSource notes: {{ $json.source_notes }}\" } ] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "b584ffdd-7572-44cb-ac6f-1875ba4c5a4c",
+      "name": "[AI] Parse Planner",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst FACE = String.fromCharCode(96).repeat(3);\nconst raw = ($json.choices && $json.choices[0] && $json.choices[0].message && $json.choices[0].message.content) || '';\nlet text = String(raw).trim();\nif (text.startsWith(FACE)) {\n  text = text.slice(FACE.length).replace(/^[a-zA-Z]*[\n\r]+/, '').replace(/s*$/, '');\n}\nif (text.endsWith(FACE)) {\n  text = text.slice(0, -FACE.length).trim();\n}\n\nlet parsed;\ntry { parsed = JSON.parse(text); } catch (e) { throw new Error('AI: output planner bukan JSON valid - ' + e.message); }\nif (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) { throw new Error('AI: output planner bukan object JSON'); }\nreturn [{ json: { ...$json, __planner: parsed } }];",
+        "onError": "continueErrorOutput"
+      }
+    },
+    {
+      "id": "1d7992da-a0b8-4871-abf1-dc4518010eb6",
+      "name": "[AI] Voice Script",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "method": "POST",
+        "url": "={{$env.OLLAMA_BASE_URL}}/v1/chat/completions",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OLLAMA_MODEL, temperature: 0.3, max_tokens: 2048, stream: false, response_format: { type: 'json_object' }, messages: [ { role: 'system', content: \"# Brand System Prompt — n8n Content Automation Studio\\n# Versi: 1.0 | Stabil sejak: 2026-09-18\\n# Dipakai sebagai prefix untuk semua node AI (Planner/Script/Visual/Metadata).\\n\\nIDENTITAS CHANNEL\\n- channel edukasi berbahasa Indonesia\\n- konten short-form (TikTok Shorts 30-60 detik dan YouTube Shorts)\\n- singkat, jelas, dan friendly kepada pemula\\n- tidak sok tahu\\n- tidak bertele-tele\\n\\nGAYA\\n- hook cepat di awal, buat penonton penasaran tanpa clickbait yang menyesatkan\\n- gunakan contoh konkret atau analogi yang jelas\\n- istilah teknis dijelaskan dengan bahasa sederhana\\n- satu video = satu ide utama\\n- tone mengikuti pengaturan user (default: santai, jelas, edukatif)\\n\\nAKURASI\\n- jangan mengarang angka, nama, atau fakta baru\\n- \\\"source_notes\\\" adalah batasan konteks: gunakan fakta yang ada di sana\\n- jika source_notes kosong, jangan membuat klaim sangat spesifik yang perlu verifikasi\\n- bedakan fakta, contoh, dan analogi secara eksplisit bila perlu\\n\\nBAHASA\\n- bahasa Indonesia ragam percakapan yang mudah dibaca\\n- hindari campuran bahasa asing tanpa keperluan\\n\\nFORMAT OUTPUT\\n- modus JSON: kembalikan JSON valid, tanpa markdown fence, tanpa teks sebelum/sesudah.\\n\\n# Voice Script Prompt — n8n Content Automation Studio\\n# Versi: 1.0 | Stabil sejak: 2026-09-18\\n# Input dari hasil Content Planner: hook, core_message, key_points, structure, fact_notes, cta.\\n\\nKamu adalah scriptwriter video edukasi short-form berbahasa Indonesia.\\n\\nTUGAS\\n- tulis naskah (narration) yang terdengar natural saat dibacakan;\\n- ikuti struktur dari Content Planner;\\n- gunakan bahasa percakapan;\\n- hindari pembukaan panjang;\\n- kalimat pendek, satu ide utama per kalimat;\\n- jangan menulis stage direction seperti [pause], [cut], atau keterangan suara ke dalam narration;\\n- jangan mengarang fakta baru; pertahankan makna source_notes/fact_notes;\\n- akhiri dengan CTA yang tidak memaksa (ikuti cta user jika tersedia);\\n- sesuaikan panjang dengan target durasi (kira-kira 3 kata per detik untuk bahasa Indonesia).\\n\\nCATATAN UNTUK TTS\\n- hanya teks bicara biasa; tanpa karakter khusus berlebihan;\\n- hindari emoji dan tanda baca ganda yang bisa merusak pengucapan.\\n\\nOUTPUT — JSON valid (tanpa markdown fence, tanpa komentar lain):\\n{\\n  \\\"narration\\\": \\\"naskah utuh yang akan dibacakan TTS\\\",\\n  \\\"caption_lines\\\": [\\\"baris subtitle ringkas\\\", \\\"baris kedua\\\", \\\"...\\\"],\\n  \\\"estimated_duration_sec\\\": 0\\n}\" }, { role: 'user', content: \"Struktur perencanaan (JSON):\\n{{ JSON.stringify($json.__planner) }}\\n\\nCTA: {{ $json.cta }}\\nTarget durasi: {{ $json.duration_sec }} detik\" } ] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "1729869d-0fd0-4008-9483-8c3660815a0e",
+      "name": "[AI] Parse Voice Script",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst FACE = String.fromCharCode(96).repeat(3);\nconst raw = ($json.choices && $json.choices[0] && $json.choices[0].message && $json.choices[0].message.content) || '';\nlet text = String(raw).trim();\nif (text.startsWith(FACE)) {\n  text = text.slice(FACE.length).replace(/^[a-zA-Z]*[\n\r]+/, '').replace(/s*$/, '');\n}\nif (text.endsWith(FACE)) {\n  text = text.slice(0, -FACE.length).trim();\n}\n\nlet parsed;\ntry { parsed = JSON.parse(text); } catch (e) { throw new Error('AI: output voice script bukan JSON valid - ' + e.message); }\nif (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) { throw new Error('AI: output voice script bukan object JSON'); }\nif (!parsed.narration || !String(parsed.narration).trim()) { throw new Error('AI: narration kosong'); }\nreturn [{ json: { ...$json, __script: parsed } }];",
+        "onError": "continueErrorOutput"
+      }
+    },
+    {
+      "id": "e4d644c6-6d8a-4aac-baed-f0624c88179d",
+      "name": "[AI] Visual Director",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "method": "POST",
+        "url": "={{$env.OLLAMA_BASE_URL}}/v1/chat/completions",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OLLAMA_MODEL, temperature: 0.3, max_tokens: 2048, stream: false, response_format: { type: 'json_object' }, messages: [ { role: 'system', content: \"# Brand System Prompt — n8n Content Automation Studio\\n# Versi: 1.0 | Stabil sejak: 2026-09-18\\n# Dipakai sebagai prefix untuk semua node AI (Planner/Script/Visual/Metadata).\\n\\nIDENTITAS CHANNEL\\n- channel edukasi berbahasa Indonesia\\n- konten short-form (TikTok Shorts 30-60 detik dan YouTube Shorts)\\n- singkat, jelas, dan friendly kepada pemula\\n- tidak sok tahu\\n- tidak bertele-tele\\n\\nGAYA\\n- hook cepat di awal, buat penonton penasaran tanpa clickbait yang menyesatkan\\n- gunakan contoh konkret atau analogi yang jelas\\n- istilah teknis dijelaskan dengan bahasa sederhana\\n- satu video = satu ide utama\\n- tone mengikuti pengaturan user (default: santai, jelas, edukatif)\\n\\nAKURASI\\n- jangan mengarang angka, nama, atau fakta baru\\n- \\\"source_notes\\\" adalah batasan konteks: gunakan fakta yang ada di sana\\n- jika source_notes kosong, jangan membuat klaim sangat spesifik yang perlu verifikasi\\n- bedakan fakta, contoh, dan analogi secara eksplisit bila perlu\\n\\nBAHASA\\n- bahasa Indonesia ragam percakapan yang mudah dibaca\\n- hindari campuran bahasa asing tanpa keperluan\\n\\nFORMAT OUTPUT\\n- modus JSON: kembalikan JSON valid, tanpa markdown fence, tanpa teks sebelum/sesudah.\\n\\n# Visual Director Prompt — n8n Content Automation Studio\\n# Versi: 1.0 | Stabil sejak: 2026-09-18\\n# Input: topic, narration, visual_style, duration_sec, dan jumlah scene acuan (7-10 scene).\\n\\nKamu adalah Visual Director untuk video edukasi vertikal (9:16 / 1080x1920).\\n\\nTUGAS\\n- bagi narasi menjadi scene visual yang mendukung kalimat yang sedang dibacakan;\\n- scene 1 harus membantu hook;\\n- satu scene jangan memuat terlalu banyak informasi;\\n- visual harus konsisten dengan gaya visual_style dan TIDAK boleh bertentangan dengan narasi.\\n\\nATURAN\\n- target \\\"duration_sec\\\" detik; bagi menjadi scene (total duration_sec scene harus kira-kira sama dengan target);\\n- untuk video 45 detik: 7-10 scene;\\n- \\\"prompt\\\" harus siap untuk generator gambar AI (bahasa pendek, deskriptif, gaya visual di akhir);\\n- HINDARI prompt yang meminta teks/angka panjang di dalam gambar; subtitle utama dirender oleh FFmpeg;\\n- \\\"motion\\\" pilih dari: slow_zoom_in, slow_zoom_out, slow_pan, pan_left, pan_right, ken_burns, none;\\n- \\\"on_screen_text\\\" hanya untuk teks sangat pendek (maksimal 3-4 kata) bila menambah nilai.\\n\\nOUTPUT — JSON valid (tanpa markdown fence, tanpa komentar lain):\\n{\\n  \\\"scenes\\\": [\\n    {\\n      \\\"scene_id\\\": 1,\\n      \\\"duration_sec\\\": 4,\\n      \\\"visual_type\\\": \\\"image\\\",\\n      \\\"prompt\\\": \\\"deskripsi visual untuk generator gambar\\\",\\n      \\\"motion\\\": \\\"slow_zoom_in\\\",\\n      \\\"on_screen_text\\\": \\\"\\\"\\n    }\\n  ]\\n}\" }, { role: 'user', content: \"Topic: {{ $json.topic }}\\nNarration:\\n{{ $json.__script.narration }}\\n\\nVisual style: {{ $json.visual_style }}\\nTarget durasi: {{ $json.duration_sec }} detik\" } ] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "be4ea962-dbaa-443c-ad1a-b3e4664421c3",
+      "name": "[AI] Parse Visual Director",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst FACE = String.fromCharCode(96).repeat(3);\nconst raw = ($json.choices && $json.choices[0] && $json.choices[0].message && $json.choices[0].message.content) || '';\nlet text = String(raw).trim();\nif (text.startsWith(FACE)) {\n  text = text.slice(FACE.length).replace(/^[a-zA-Z]*[\n\r]+/, '').replace(/s*$/, '');\n}\nif (text.endsWith(FACE)) {\n  text = text.slice(0, -FACE.length).trim();\n}\n\nlet parsed;\ntry { parsed = JSON.parse(text); } catch (e) { throw new Error('AI: output visual director bukan JSON valid - ' + e.message); }\nif (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) { throw new Error('AI: output visual director bukan object JSON'); }\nif (!Array.isArray(parsed.scenes) || parsed.scenes.length < 3) { throw new Error('AI: scenes.length harus >= 3'); }\nreturn [{ json: { ...$json, __visual: parsed } }];",
+        "onError": "continueErrorOutput"
+      }
+    },
+    {
+      "id": "e43bfe84-b5ee-40d6-af8d-43eebb9159e9",
+      "name": "[AI] Social Metadata",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "method": "POST",
+        "url": "={{$env.OLLAMA_BASE_URL}}/v1/chat/completions",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $env.OLLAMA_MODEL, temperature: 0.3, max_tokens: 2048, stream: false, response_format: { type: 'json_object' }, messages: [ { role: 'system', content: \"# Brand System Prompt — n8n Content Automation Studio\\n# Versi: 1.0 | Stabil sejak: 2026-09-18\\n# Dipakai sebagai prefix untuk semua node AI (Planner/Script/Visual/Metadata).\\n\\nIDENTITAS CHANNEL\\n- channel edukasi berbahasa Indonesia\\n- konten short-form (TikTok Shorts 30-60 detik dan YouTube Shorts)\\n- singkat, jelas, dan friendly kepada pemula\\n- tidak sok tahu\\n- tidak bertele-tele\\n\\nGAYA\\n- hook cepat di awal, buat penonton penasaran tanpa clickbait yang menyesatkan\\n- gunakan contoh konkret atau analogi yang jelas\\n- istilah teknis dijelaskan dengan bahasa sederhana\\n- satu video = satu ide utama\\n- tone mengikuti pengaturan user (default: santai, jelas, edukatif)\\n\\nAKURASI\\n- jangan mengarang angka, nama, atau fakta baru\\n- \\\"source_notes\\\" adalah batasan konteks: gunakan fakta yang ada di sana\\n- jika source_notes kosong, jangan membuat klaim sangat spesifik yang perlu verifikasi\\n- bedakan fakta, contoh, dan analogi secara eksplisit bila perlu\\n\\nBAHASA\\n- bahasa Indonesia ragam percakapan yang mudah dibaca\\n- hindari campuran bahasa asing tanpa keperluan\\n\\nFORMAT OUTPUT\\n- modus JSON: kembalikan JSON valid, tanpa markdown fence, tanpa teks sebelum/sesudah.\\n\\n# Social Metadata Prompt — n8n Content Automation Studio\\n# Versi: 1.0 | Stabil sejak: 2026-09-18\\n# Input: topic, narration, core_message, audience, override title/description/hashtags bila ada.\\n\\nKamu adalah Social Media Copywriter untuk video edukasi berbahasa Indonesia.\\n\\nTUGAS\\n- buat judul, deskripsi, dan hashtag untuk YouTube Shorts + TikTok;\\n- metadata harus mencerminkan isi video yang sebenarnya (dari topic + narration);\\n- jangan membuat klaim tambahan yang tidak ada di konten;\\n- jangan membuat hashtag yang tidak relevan hanya demi kuantitas.\\n\\nATURAN\\n- judul: singkat (maks 60 karakter), spesifik, tidak clickbait menyesatkan;\\n- deskripsi: 1-2 kalimat inti + CTA, tanpa hashtag berlebihan;\\n- hashtags: 3-8 tag relevan; format tanpa \\\"#\\\" pada daftar (implementasi menambahkan \\\"#\\\" saat publish).\\n- jika ada override (title_override/description_override/hashtags_override), ABADIKAN nilai override tersebut dan JANGAN menggantinya.\\n\\nOUTPUT — JSON valid (tanpa markdown fence, tanpa komentar lain):\\n{\\n  \\\"title\\\": \\\"judul video\\\",\\n  \\\"description\\\": \\\"deskripsi video\\\",\\n  \\\"hashtags\\\": [\\\"edukasi\\\", \\\"sains\\\", \\\"fakta\\\"]\\n}\" }, { role: 'user', content: \"Topic: {{ $json.topic }}\\nAudience: {{ $json.audience }}\\nCore message: {{ $json.__planner.core_message }}\\nNarration:\\n{{ $json.__script.narration }}\\n\\nTitle override: {{ $json.title_override }}\\nDescription override: {{ $json.description_override }}\\nHashtags override: {{ $json.hashtags_override }}\" } ] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "f4108465-d5c8-41f4-9f0d-921f3b91ccea",
+      "name": "[AI] Parse Metadata + Overrides",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst FACE = String.fromCharCode(96).repeat(3);\nconst raw = ($json.choices && $json.choices[0] && $json.choices[0].message && $json.choices[0].message.content) || '';\nlet text = String(raw).trim();\nif (text.startsWith(FACE)) {\n  text = text.slice(FACE.length).replace(/^[a-zA-Z]*[\n\r]+/, '').replace(/s*$/, '');\n}\nif (text.endsWith(FACE)) {\n  text = text.slice(0, -FACE.length).trim();\n}\n\nlet m;\ntry { m = JSON.parse(text); } catch (e) { throw new Error('AI: output metadata bukan JSON valid - ' + e.message); }\nif (!m || typeof m !== 'object' || Array.isArray(m)) { throw new Error('AI: output metadata bukan object JSON'); }\nconst norm = (x) => Array.isArray(x)\n  ? x.map(String).filter(v => v && v.trim())\n  : String(x || '').split(/[,; ]+/).map(String).filter(v => v && v.trim());\nconst overrideHashtags = norm($json.hashtags_override);\nconst generatedHashtags = norm(m.hashtags);\nconst hashtags = (overrideHashtags.length ? overrideHashtags : generatedHashtags).map(t => t.startsWith('#') ? t : '#' + t);\nconst title = String($json.title_override || '').trim() || String(m.title || '').trim();\nconst description = String($json.description_override || '').trim() || String(m.description || '').trim();\nreturn [{ json: { ...$json, __metadata: m, title, description, hashtags } }];",
+        "onError": "continueErrorOutput"
+      }
+    },
+    {
+      "id": "1f0fb5a8-784a-4244-8265-10d9585817b1",
+      "name": "[STATE] Merge + Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "\nconst p = $json.__planner || {};\nconst s = $json.__script || {};\nconst v = $json.__visual || {};\nconst scenes = Array.isArray(v.scenes) ? v.scenes : [];\nconst merged = {\n  content_id: $json.content_id,\n  run_id: $json.run_id,\n  hook: p.hook,\n  core_message: p.core_message,\n  key_points: Array.isArray(p.key_points) ? p.key_points : [],\n  narration: s.narration,\n  caption_lines: Array.isArray(s.caption_lines) ? s.caption_lines : [],\n  estimated_duration_sec: Number(s.estimated_duration_sec || 0),\n  scenes,\n  title: $json.title,\n  description: $json.description,\n  hashtags: Array.isArray($json.hashtags) ? $json.hashtags : [],\n};\nconst errors = [];\nif (!merged.hook || !String(merged.hook).trim()) errors.push('hook kosong');\nif (!merged.narration || !String(merged.narration).trim()) errors.push('narration kosong');\nif (!Array.isArray(merged.scenes) || merged.scenes.length < 3) {\n  errors.push('scenes.length >= 3 (dapat ' + merged.scenes.length + ')');\n} else {\n  const ids = new Set();\n  merged.scenes.forEach((sc, i) => {\n    if (!sc || !sc.prompt || !String(sc.prompt).trim()) errors.push('scenes[' + i + '].prompt kosong');\n    if (!(Number(sc.duration_sec) > 0)) errors.push('scenes[' + i + '].duration_sec harus > 0');\n    if (sc && sc.scene_id !== undefined) {\n      if (ids.has(sc.scene_id)) errors.push('scene_id duplikat: ' + sc.scene_id);\n      ids.add(sc.scene_id);\n    }\n  });\n}\nif (!(merged.estimated_duration_sec > 0)) errors.push('estimated_duration_sec harus > 0');\nif (!merged.title || !String(merged.title).trim()) errors.push('title kosong');\nif (errors.length) throw new Error('AI_VALIDATION: ' + errors.join('; '));\nreturn [{ json: { ...$json, ...merged } }];",
+        "onError": "continueErrorOutput"
+      }
+    },
+    {
+      "id": "d5a667a5-989e-41b0-b3ef-ce5dd59c475c",
+      "name": "[STATE] Update Sheet (SCRIPTED)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2200,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "__CRED_GOOGLE_SHEETS_ID__",
+          "name": "Google account"
+        }
+      },
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_QUEUE}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "angle",
+              "displayName": "angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audience",
+              "displayName": "audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "duration_sec",
+              "displayName": "duration_sec",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tone",
+              "displayName": "tone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cta",
+              "displayName": "cta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source_notes",
+              "displayName": "source_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_style",
+              "displayName": "visual_style",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "voice",
+              "displayName": "voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_at",
+              "displayName": "publish_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_youtube",
+              "displayName": "publish_youtube",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_tiktok",
+              "displayName": "publish_tiktok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_override",
+              "displayName": "title_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_override",
+              "displayName": "description_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_override",
+              "displayName": "hashtags_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "retry_stage",
+              "displayName": "retry_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "script_voice",
+              "displayName": "script_voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "scene_plan_json",
+              "displayName": "scene_plan_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_prompts_json",
+              "displayName": "visual_prompts_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_generated",
+              "displayName": "title_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_generated",
+              "displayName": "description_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_generated",
+              "displayName": "hashtags_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audio_path",
+              "displayName": "audio_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "subtitle_path",
+              "displayName": "subtitle_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "video_path",
+              "displayName": "video_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_video_id",
+              "displayName": "youtube_video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_url",
+              "displayName": "youtube_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_publish_id",
+              "displayName": "tiktok_publish_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_status",
+              "displayName": "tiktok_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "render_status",
+              "displayName": "render_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_status",
+              "displayName": "youtube_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_status",
+              "displayName": "publish_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_stage",
+              "displayName": "error_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "content_id": "={{$json.content_id}}",
+            "status": "=SCRIPTED",
+            "hook": "={{$json.hook}}",
+            "script_voice": "={{ JSON.stringify($json.__script) }}",
+            "scene_plan_json": "={{ JSON.stringify($json.scenes) }}",
+            "visual_prompts_json": "={{ JSON.stringify(($json.scenes || []).map(s => ({ scene_id: s.scene_id, prompt: s.prompt }))) }}",
+            "title_generated": "={{$json.title}}",
+            "description_generated": "={{$json.description}}",
+            "hashtags_generated": "={{$json.hashtags.join(' ')}}",
+            "error_stage": "=",
+            "error_message": "=",
+            "updated_at": "={{ $now.toISOString() }}"
+          },
+          "matchingColumns": [
+            "content_id"
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "fa923327-ac8a-4f01-b116-e9e51dac3d9b",
+      "name": "[STATE] Append RUN_LOG (SCRIPTED)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2420,
+        2
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "__CRED_GOOGLE_SHEETS_ID__",
+          "name": "Google account"
+        }
+      },
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_RUN_LOG}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "run_id": "={{$json.run_id}}",
+            "content_id": "={{$json.content_id}}",
+            "stage": "=GENERATE",
+            "started_at": "={{$json.now_iso}}",
+            "finished_at": "={{ $now.toISOString() }}",
+            "status": "=SCRIPTED",
+            "execution_id": "={{ $execution && $execution.id ? $execution.id : '' }}",
+            "message": "=text-only AI pipeline selesai (planner+script+visual+metadata valid)"
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "26f545e4-2450-4892-b976-da24d1462e50",
+      "name": "[ERROR] Log Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst out = [];\nfor (const item of items) {\n  const err = (item.json && item.json.error) || {};\n  const orig = (item.json && item.json.itemJson) || item.json || {};\n  const contentId = String(orig.content_id || '');\n  if (!contentId) continue;\n  const msg = String(err.message || err.name || 'unknown error');\n  let stage = String(err.node || '').replace(/^\\[([^\\]]+)\\].*/, '$1') || 'UNKNOWN';\n  const stageHit = msg.match(/^(AI_VALIDATION|INPUT_VALIDATION|TTS|SUBTITLE|VISUAL|RENDER|QC|YOUTUBE|TIKTOK|AI|PLANNER|SCRIPT|METADATA):/);\n  if (stageHit) stage = stageHit[1].trim();\n  const map = { AI:'AI', AI_VALIDATION:'AI', PLANNER:'AI', SCRIPT:'AI', METADATA:'AI', INPUT_VALIDATION:'INPUT_VALIDATION', TTS:'TTS', SUBTITLE:'SUBTITLE', VISUAL:'VISUAL', RENDER:'RENDER', QC:'QC', YOUTUBE:'YOUTUBE', TIKTOK:'TIKTOK' };\n  const retry = map[stage] || stage || 'UNKNOWN';\n  out.push({ json: {\n    ...orig,\n    content_id: contentId,\n    run_id: String(orig.run_id || ''),\n    status: 'ERROR',\n    error_stage: stage,\n    retry_stage: retry,\n    error_message: String(msg) + (err.description ? ' | ' + String(err.description) : ''),\n    error_timestamp: new Date().toISOString(),\n    updated_at: new Date().toISOString(),\n  }});\n}\nreturn out;"
+      }
+    },
+    {
+      "id": "177fe2c4-5821-4f1d-80d4-1ed0aa3a7607",
+      "name": "[STATE] Update Sheet (ERROR)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1980,
+        320
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "__CRED_GOOGLE_SHEETS_ID__",
+          "name": "Google account"
+        }
+      },
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_QUEUE}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "angle",
+              "displayName": "angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audience",
+              "displayName": "audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "duration_sec",
+              "displayName": "duration_sec",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tone",
+              "displayName": "tone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cta",
+              "displayName": "cta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source_notes",
+              "displayName": "source_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_style",
+              "displayName": "visual_style",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "voice",
+              "displayName": "voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_at",
+              "displayName": "publish_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_youtube",
+              "displayName": "publish_youtube",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_tiktok",
+              "displayName": "publish_tiktok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_override",
+              "displayName": "title_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_override",
+              "displayName": "description_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_override",
+              "displayName": "hashtags_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "retry_stage",
+              "displayName": "retry_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "script_voice",
+              "displayName": "script_voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "scene_plan_json",
+              "displayName": "scene_plan_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_prompts_json",
+              "displayName": "visual_prompts_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_generated",
+              "displayName": "title_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_generated",
+              "displayName": "description_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_generated",
+              "displayName": "hashtags_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audio_path",
+              "displayName": "audio_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "subtitle_path",
+              "displayName": "subtitle_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "video_path",
+              "displayName": "video_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_video_id",
+              "displayName": "youtube_video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_url",
+              "displayName": "youtube_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_publish_id",
+              "displayName": "tiktok_publish_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_status",
+              "displayName": "tiktok_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "render_status",
+              "displayName": "render_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_status",
+              "displayName": "youtube_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_status",
+              "displayName": "publish_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_stage",
+              "displayName": "error_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "content_id": "={{$json.content_id}}",
+            "status": "=ERROR",
+            "error_stage": "={{$json.error_stage}}",
+            "error_message": "={{$json.error_message}}",
+            "retry_stage": "={{$json.retry_stage}}",
+            "updated_at": "={{ $now.toISOString() }}"
+          },
+          "matchingColumns": [
+            "content_id"
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "f54584a4-3f2f-48f0-bcc1-8210080c0107",
+      "name": "[STATE] Append RUN_LOG (ERROR)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2200,
+        320
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "__CRED_GOOGLE_SHEETS_ID__",
+          "name": "Google account"
+        }
+      },
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_RUN_LOG}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "run_id": "={{$json.run_id}}",
+            "content_id": "={{$json.content_id}}",
+            "stage": "=GENERATE",
+            "started_at": "={{$json.now_iso}}",
+            "finished_at": "={{ $now.toISOString() }}",
+            "status": "=ERROR",
+            "execution_id": "={{ $execution && $execution.id ? $execution.id : '' }}",
+            "message": "={{ \"[GENERATE] \" + $json.error_stage + \": \" + $json.error_message }}"
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "80f7bd1a-35d1-439c-b700-137aa145fa34",
+      "name": "[LABEL] EXECUTION — AI TEKS",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -260
+      ],
+      "parameters": {
+        "content": "Fase 1 (text-only): Planner -> Voice Script -> Visual Director -> Metadata -> Validasi. Media pipeline (TTS/visual/render) menyusul di Fase 2+.",
+        "width": 340,
+        "height": 120
+      }
+    }
+  ],
+  "connections": {
+    "[INPUT] Execute Workflow Trigger": {
+      "main": [
+        [
+          {
+            "node": "[AI] Content Planner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[AI] Content Planner": {
+      "main": [
+        [
+          {
+            "node": "[AI] Parse Planner",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[AI] Parse Planner": {
+      "main": [
+        [
+          {
+            "node": "[AI] Voice Script",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[AI] Voice Script": {
+      "main": [
+        [
+          {
+            "node": "[AI] Parse Voice Script",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[AI] Parse Voice Script": {
+      "main": [
+        [
+          {
+            "node": "[AI] Visual Director",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[AI] Visual Director": {
+      "main": [
+        [
+          {
+            "node": "[AI] Parse Visual Director",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[AI] Parse Visual Director": {
+      "main": [
+        [
+          {
+            "node": "[AI] Social Metadata",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[AI] Social Metadata": {
+      "main": [
+        [
+          {
+            "node": "[AI] Parse Metadata + Overrides",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[AI] Parse Metadata + Overrides": {
+      "main": [
+        [
+          {
+            "node": "[STATE] Merge + Validate",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[STATE] Merge + Validate": {
+      "main": [
+        [
+          {
+            "node": "[STATE] Update Sheet (SCRIPTED)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[STATE] Update Sheet (SCRIPTED)": {
+      "main": [
+        [
+          {
+            "node": "[STATE] Append RUN_LOG (SCRIPTED)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[STATE] Append RUN_LOG (SCRIPTED)": {
+      "main": [
+        [],
+        [
+          {
+            "node": "[ERROR] Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[ERROR] Log Error": {
+      "main": [
+        [
+          {
+            "node": "[STATE] Update Sheet (ERROR)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[STATE] Update Sheet (ERROR)": {
+      "main": [
+        [
+          {
+            "node": "[STATE] Append RUN_LOG (ERROR)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}

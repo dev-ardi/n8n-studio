@@ -1,0 +1,2834 @@
+{
+  "id": "cimo-prod-0001-4000-8000-000000000001",
+  "name": "WF_CIMOSPHERE_PRODUCTION",
+  "nodes": [
+    {
+      "id": "b36a8fea-266c-4b08-960f-0a3726475644",
+      "name": "[TRIGGER] Start Production",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "40b03f50-4a53-4b70-a8f8-b3644a7af182",
+      "name": "[WEBHOOK] Async Start Production",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -220,
+        80
+      ],
+      "webhookId": "cimosphere-produce-internal",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cimosphere/produce",
+        "responseMode": "onReceived",
+        "options": {}
+      }
+    },
+    {
+      "id": "cfce43fa-cde8-430d-b0e7-170a4ac977da",
+      "name": "[CONTEXT] Normalize Production Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const $json = ($input && $input.first() && $input.first().json) ? $input.first().json : {};\nconst raw = ($json && $json.body && $json.body.content_id) ? $json.body : $json;\nreturn [{ json: raw }];"
+      }
+    },
+    {
+      "id": "6967aecc-1045-4f32-9c2a-5ac37ab6a67f",
+      "name": "[SHEETS] Set Status GENERATING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        0
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RnTtrDcMjoOgIpkL",
+          "name": "Google Sheets account"
+        }
+      },
+      "parameters": {
+        "onError": "continueRegularOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.GOOGLE_SPREADSHEET_ID || $env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_QUEUE || 'CONTENT_QUEUE'}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "angle",
+              "displayName": "angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audience",
+              "displayName": "audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "duration_sec",
+              "displayName": "duration_sec",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tone",
+              "displayName": "tone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cta",
+              "displayName": "cta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source_notes",
+              "displayName": "source_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_style",
+              "displayName": "visual_style",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "voice",
+              "displayName": "voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_at",
+              "displayName": "publish_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_youtube",
+              "displayName": "publish_youtube",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_tiktok",
+              "displayName": "publish_tiktok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_override",
+              "displayName": "title_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_override",
+              "displayName": "description_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_override",
+              "displayName": "hashtags_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "retry_stage",
+              "displayName": "retry_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "script_voice",
+              "displayName": "script_voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "scene_plan_json",
+              "displayName": "scene_plan_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_prompts_json",
+              "displayName": "visual_prompts_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_generated",
+              "displayName": "title_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_generated",
+              "displayName": "description_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_generated",
+              "displayName": "hashtags_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audio_path",
+              "displayName": "audio_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "subtitle_path",
+              "displayName": "subtitle_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "video_path",
+              "displayName": "video_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_video_id",
+              "displayName": "youtube_video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_url",
+              "displayName": "youtube_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_publish_id",
+              "displayName": "tiktok_publish_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_status",
+              "displayName": "tiktok_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "render_status",
+              "displayName": "render_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_status",
+              "displayName": "youtube_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_status",
+              "displayName": "publish_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_stage",
+              "displayName": "error_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_folder_id",
+              "displayName": "drive_folder_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_file_id",
+              "displayName": "drive_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_video_url",
+              "displayName": "drive_video_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "regenerate_instruction",
+              "displayName": "regenerate_instruction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "approved_at",
+              "displayName": "approved_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "uploaded_at",
+              "displayName": "uploaded_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cleanup_status",
+              "displayName": "cleanup_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "telegram_message_id",
+              "displayName": "telegram_message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "content_id": "={{$json.content_id}}",
+            "status": "=GENERATING",
+            "updated_at": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [
+            "content_id"
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3cd80afa-f2fb-484f-af0b-e1a6b1f85581",
+      "name": "[LLM] Prepare 9Router Request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const $json = ($input && $input.first() && $input.first().json) ? $input.first().json : {};\n\nconst item = $('[CONTEXT] Normalize Production Input').first().json;\nconst durationSec = Number(item.duration_sec || 90);\nconst topic = String(item.topic || 'Bagaimana AI Agent bekerja').trim();\nconst angle = String(item.angle || 'Penjelasan praktis untuk pemula').trim();\nconst audience = String(item.audience || 'Pemula').trim();\nconst tone = String(item.tone || 'Edukasi santai').trim();\nconst cta = String(item.cta || 'Ikuti Cimosphere untuk belajar AI').trim();\n\nconst systemPrompt = [\n  'Kamu adalah penulis naskah utama dan sutradara visual untuk Cimosphere — karakter astronot biru engineer harian yang menjelaskan topik teknologi dan AI dalam Bahasa Indonesia yang santai, jelas, edukatif, dan akurat.',\n  'Keluarkan HANYA objek JSON yang valid tanpa markdown code fence.',\n  'Struktur naskah WAJIB mencakup 6 bagian (6 scene):',\n  '  1. Hook (pertanyaan/fakta pembuka yang langsung menarik perhatian)',\n  '  2. Introduction (pengantar konsep secara sederhana)',\n  '  3. Main Explanation (cara kerja inti langkah demi langkah)',\n  '  4. Supporting Examples (contoh nyata dalam kehidupan/pekerjaan sehari-hari)',\n  '  5. Conclusion (kesimpulan praktis yang mudah diingat)',\n  '  6. CTA (ajakan penutup yang ramah)',\n  'Total durasi seluruh scene harus tepat sama dengan target durasi (' + durationSec + ' detik).',\n  'Narasi (narration) setiap scene harus Bahasa Indonesia natural untuk dibacakan voice-over (sekitar 2.2 - 2.6 kata per detik, tanpa instruksi panggung dalam tanda kurung siku).'\n].join('\\n');\n\nconst userPrompt = [\n  'Buatkan naskah lengkap dan rencana scene JSON untuk video pendek vertikal (9:16):',\n  'Topik: ' + topic,\n  'Sudut pandang (Angle): ' + angle,\n  'Target audiens: ' + audience,\n  'Nada (Tone): ' + tone,\n  'Target durasi: ' + durationSec + ' detik',\n  'CTA: ' + cta,\n  '',\n  'Format JSON WAJIB persis seperti ini:',\n  JSON.stringify({\n    title: 'Judul singkat menarik <= 60 karakter',\n    description: 'Deskripsi singkat 2-3 kalimat tentang isi video',\n    hashtags: ['#Cimosphere', '#BelajarAI', '#Teknologi'],\n    hook: 'Kalimat hook pembuka',\n    narration: 'Gabungan narasi utuh dari scene 1 sampai 6',\n    estimated_duration_sec: durationSec,\n    scenes: [\n      {\n        scene_id: 1,\n        section: 'Hook',\n        duration_sec: 15,\n        narration: 'Teks narasi Bahasa Indonesia untuk scene ini...',\n        visual_description: 'Deskripsi visual infografis dan latar ruang kontrol Cimosphere',\n        character_action: 'Astronot biru Cimosphere melambai antusias di depan layar hologram',\n        on_screen_text: 'TEKS UTAMA SINGKAT (MAKS 6 KATA)',\n        transition: 'zoom_in',\n        asset_references: ['cimosphere-no-bg.png']\n      }\n    ]\n  }, null, 2)\n].join('\\n');\n\nconst llmBody = {\n  model: 'ive-app',\n  stream: false,\n  temperature: 0.35,\n  max_tokens: 4096,\n  messages: [\n    { role: 'system', content: systemPrompt },\n    { role: 'user', content: userPrompt }\n  ]\n};\n\nreturn [{\n  json: {\n    ...item,\n    __stage: 'LLM_GENERATION',\n    __llmBody: llmBody\n  }\n}];\n",
+        "onError": "continueErrorOutput"
+      }
+    },
+    {
+      "id": "fff8c8c3-e7bf-403e-9435-99cda02b85f4",
+      "name": "[9ROUTER] Generate Script & Scene Plan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "parameters": {
+        "onError": "continueRegularOutput",
+        "method": "POST",
+        "url": "={{ ($env.AI_ROUTER_BASE_URL || \"http://host.docker.internal:20128/v1\") + \"/chat/completions\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ \"Bearer \" + $env.AI_ROUTER_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.__llmBody) }}",
+        "options": {
+          "timeout": 45000
+        }
+      }
+    },
+    {
+      "id": "a0e77a7d-04c8-4371-820b-476cc0d21946",
+      "name": "[VALIDATE] Parse & Validate Script + Scenes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const $json = ($input && $input.first() && $input.first().json) ? $input.first().json : {};\n\nconst baseItem = $('[LLM] Prepare 9Router Request').first().json;\nconst resp = $json || {};\nconst rawContent = (resp.choices && resp.choices[0] && resp.choices[0].message && resp.choices[0].message.content) || '';\n\nlet text = String(rawContent).trim();\nconst fence = String.fromCharCode(96).repeat(3);\nif (text.startsWith(fence)) {\n  text = text.slice(fence.length).replace(/^[a-zA-Z]*[\\r\\n]+/, '').trim();\n}\nif (text.endsWith(fence)) {\n  text = text.slice(0, -fence.length).trim();\n}\nconst firstBrace = text.indexOf('{');\nconst lastBrace = text.lastIndexOf('}');\nif (firstBrace !== -1 && lastBrace > firstBrace) {\n  text = text.slice(firstBrace, lastBrace + 1);\n}\n\nlet parsed = null;\nif (text && text.startsWith('{')) {\n  try {\n    parsed = JSON.parse(text);\n  } catch (_) {\n    parsed = null;\n  }\n}\n\nconst targetDuration = Math.max(60, Math.min(120, Number(baseItem.duration_sec || 90)));\nconst topicStr = String(baseItem.topic || 'Bagaimana AI Agent Bekerja').trim();\nconst ctaStr = String(baseItem.cta || 'Ikuti Cimosphere untuk belajar AI').trim();\n\n// If 9Router response wasn't valid JSON or had <3 scenes, construct a rich 6-scene plan for the Worker Scene Director\nif (!parsed || !Array.isArray(parsed.scenes) || parsed.scenes.length < 3) {\n  const customSections = Array.isArray(baseItem.custom_sections) && baseItem.custom_sections.length >= 3\n    ? baseItem.custom_sections\n    : null;\n  const fallbackScenes = customSections || [\n    {\n      scene_id: 1,\n      section: '01 HOOK',\n      scene_type: 'hero_scene',\n      duration_sec: 12,\n      on_screen_text: topicStr.toUpperCase().slice(0, 44),\n      narration: 'Pernah penasaran bagaimana ' + topicStr + ' bekerja secara nyata dan mengubah cara kita menyelesaikan masalah kompleks? Yuk kita bedah bersama Cimosphere!',\n      visual_description: 'Hero opening visualisasi ' + topicStr,\n      character_action: 'Astronot biru Cimosphere menyapa antusias dengan bubble awan'\n    },\n    {\n      scene_id: 2,\n      section: '02 KONSEP INTI',\n      scene_type: 'illustration_scene',\n      duration_sec: 15,\n      on_screen_text: 'KONSEP DASAR & FONDASI',\n      narration: 'Secara sederhana, konsep ' + topicStr + ' dibangun di atas fondasi sistem yang saling terhubung untuk mengolah informasi menjadi keputusan yang presisi.',\n      visual_description: 'Ilustrasi konsep ' + topicStr,\n      character_action: 'Cimosphere menunjuk ilustrasi konsep utama'\n    },\n    {\n      scene_id: 3,\n      section: '03 MEKANISME & DIAGRAM',\n      scene_type: 'diagram_scene',\n      duration_sec: 20,\n      on_screen_text: 'CARA KERJA LANGKAH DEMI LANGKAH',\n      narration: 'Mari kita lihat mekanisme intinya! Proses dimulai dari penerimaan input, dilanjutkan dengan analisis struktur internal, hingga menghasilkan output yang terukur.',\n      visual_description: 'Diagram arsitektur dan alur mekanisme ' + topicStr,\n      character_action: 'Cimosphere menjelaskan diagram teknis'\n    },\n    {\n      scene_id: 4,\n      section: '04 PROSES & ANALISIS',\n      scene_type: 'process_scene',\n      duration_sec: 18,\n      on_screen_text: 'TAHAPAN EKSEKUSI SISTEM',\n      narration: 'Dalam penerapannya, setiap tahapan dieksekusi secara berurutan dan terstruktur sehingga tidak ada energi atau waktu yang terbuang sia-sia.',\n      visual_description: 'Kartu proses bertahap 1-2-3 untuk ' + topicStr,\n      character_action: 'Cimosphere memandu tahapan proses'\n    },\n    {\n      scene_id: 5,\n      section: '05 PERBANDINGAN NYATA',\n      scene_type: 'comparison_scene',\n      duration_sec: 15,\n      on_screen_text: 'PERBANDINGAN & DAMPAK NYATA',\n      narration: 'Bandingkan pendekatan lama yang serba pasif dengan pemahaman ' + topicStr + ' yang memberikan hasil nyata dan jauh lebih efektif.',\n      visual_description: 'Perbandingan dua sisi pendekatan lama vs baru',\n      character_action: 'Cimosphere membandingkan dua kartu visual'\n    },\n    {\n      scene_id: 6,\n      section: '06 KESIMPULAN & CTA',\n      scene_type: 'conclusion_scene',\n      duration_sec: 10,\n      on_screen_text: ctaStr.toUpperCase().slice(0, 44),\n      narration: 'Singkatnya, memahami ' + topicStr + ' adalah kunci penting di era modern. ' + ctaStr + '!',\n      visual_description: 'Layar kesimpulan dan CTA Cimosphere',\n      character_action: 'Cimosphere merayakan kesimpulan dengan antusias'\n    }\n  ];\n  parsed = {\n    title: topicStr.slice(0, 80),\n    description: 'Penjelasan visual Cimosphere tentang ' + topicStr + ' (' + (baseItem.angle || 'Edukasi') + ').',\n    hashtags: ['#Cimosphere', '#EdukasiAI', '#SainsTeknologi', '#BelajarBareng'],\n    hook: fallbackScenes[0].narration,\n    scenes: fallbackScenes\n  };\n}\nlet scenes = parsed.scenes;\n\nconst rawSum = scenes.reduce((acc, s) => acc + Math.max(5, Number(s.duration_sec || 15)), 0);\nlet usedSec = 0;\nscenes = scenes.map((s, idx) => {\n  const dur = idx === scenes.length - 1\n    ? Math.max(5, targetDuration - usedSec)\n    : Math.max(5, Math.round((Math.max(5, Number(s.duration_sec || 15)) / rawSum) * targetDuration));\n  if (idx < scenes.length - 1) usedSec += dur;\n  return {\n    scene_id: idx + 1,\n    section: s.section || ('Bagian ' + (idx + 1)),\n    duration_sec: dur,\n    narration: String(s.narration || '').trim(),\n    visual_description: String(s.visual_description || s.prompt || 'Infografis teknologi Cimosphere').trim(),\n    character_action: String(s.character_action || 'Astronot biru Cimosphere menjelaskan konsep').trim(),\n    on_screen_text: String(s.on_screen_text || baseItem.topic).trim(),\n    transition: String(s.transition || 'smooth_zoom').trim(),\n    asset_references: Array.isArray(s.asset_references) && s.asset_references.length ? s.asset_references : ['cimosphere-no-bg.png']\n  };\n});\n\nconst fullNarration = scenes.map(s => s.narration).filter(Boolean).join(' ') || String(parsed.narration || '').trim();\nif (!fullNarration || fullNarration.length < 40) {\n  throw new Error('SCRIPT_VALIDATION: Narasi Bahasa Indonesia terlalu pendek atau kosong');\n}\n\nconst hook = String(parsed.hook || scenes[0].narration || baseItem.topic).trim();\nconst title = String(parsed.title || baseItem.topic).trim().slice(0, 90);\nconst description = String(parsed.description || ('Penjelasan edukatif Cimosphere tentang ' + baseItem.topic)).trim();\nconst hashtags = Array.isArray(parsed.hashtags) && parsed.hashtags.length\n  ? parsed.hashtags.map(h => String(h).startsWith('#') ? String(h) : '#' + String(h))\n  : ['#Cimosphere', '#BelajarAI', '#EdukasiTeknologi'];\n\nconst visualPrompts = scenes.map(s => ({\n  scene_id: s.scene_id,\n  visual_description: s.visual_description,\n  character_action: s.character_action,\n  on_screen_text: s.on_screen_text,\n  asset_references: s.asset_references\n}));\n\nreturn [{\n  json: {\n    ...baseItem,\n    __stage: 'RENDERING',\n    duration_sec: targetDuration,\n    hook,\n    narration: fullNarration,\n    scenes,\n    visual_prompts: visualPrompts,\n    title,\n    description,\n    hashtags\n  }\n}];\n",
+        "onError": "continueErrorOutput"
+      }
+    },
+    {
+      "id": "33fb7517-a3ea-4954-8c0f-f6594c317040",
+      "name": "[SHEETS] Set Status RENDERING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1100,
+        0
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RnTtrDcMjoOgIpkL",
+          "name": "Google Sheets account"
+        }
+      },
+      "parameters": {
+        "onError": "continueRegularOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.GOOGLE_SPREADSHEET_ID || $env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_QUEUE || 'CONTENT_QUEUE'}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "angle",
+              "displayName": "angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audience",
+              "displayName": "audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "duration_sec",
+              "displayName": "duration_sec",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tone",
+              "displayName": "tone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cta",
+              "displayName": "cta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source_notes",
+              "displayName": "source_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_style",
+              "displayName": "visual_style",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "voice",
+              "displayName": "voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_at",
+              "displayName": "publish_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_youtube",
+              "displayName": "publish_youtube",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_tiktok",
+              "displayName": "publish_tiktok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_override",
+              "displayName": "title_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_override",
+              "displayName": "description_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_override",
+              "displayName": "hashtags_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "retry_stage",
+              "displayName": "retry_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "script_voice",
+              "displayName": "script_voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "scene_plan_json",
+              "displayName": "scene_plan_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_prompts_json",
+              "displayName": "visual_prompts_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_generated",
+              "displayName": "title_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_generated",
+              "displayName": "description_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_generated",
+              "displayName": "hashtags_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audio_path",
+              "displayName": "audio_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "subtitle_path",
+              "displayName": "subtitle_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "video_path",
+              "displayName": "video_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_video_id",
+              "displayName": "youtube_video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_url",
+              "displayName": "youtube_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_publish_id",
+              "displayName": "tiktok_publish_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_status",
+              "displayName": "tiktok_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "render_status",
+              "displayName": "render_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_status",
+              "displayName": "youtube_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_status",
+              "displayName": "publish_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_stage",
+              "displayName": "error_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_folder_id",
+              "displayName": "drive_folder_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_file_id",
+              "displayName": "drive_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_video_url",
+              "displayName": "drive_video_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "regenerate_instruction",
+              "displayName": "regenerate_instruction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "approved_at",
+              "displayName": "approved_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "uploaded_at",
+              "displayName": "uploaded_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cleanup_status",
+              "displayName": "cleanup_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "telegram_message_id",
+              "displayName": "telegram_message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "content_id": "={{$json.content_id}}",
+            "status": "=RENDERING",
+            "hook": "={{$json.hook}}",
+            "script_voice": "={{$json.narration}}",
+            "scene_plan_json": "={{ JSON.stringify($json.scenes) }}",
+            "visual_prompts_json": "={{ JSON.stringify($json.visual_prompts) }}",
+            "title_generated": "={{$json.title}}",
+            "description_generated": "={{$json.description}}",
+            "hashtags_generated": "={{ ($json.hashtags || []).join(\" \") }}",
+            "updated_at": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [
+            "content_id"
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "111b4dae-ad8a-43e8-bb08-f8ccf1ed0c8d",
+      "name": "[WORKER] Submit Render Job",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "method": "POST",
+        "url": "={{ ($env.WORKER_BASE_URL || \"http://host.docker.internal:3001\") + \"/jobs/render\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content_id: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.content_id, topic: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.topic, angle: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.angle, audience: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.audience, language: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.language, duration_sec: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.duration_sec, tone: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.tone, cta: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.cta, hook: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.hook, narration: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.narration, scenes: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.scenes, title: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.title, description: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.description, hashtags: $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.hashtags }) }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "4bc3bd97-9107-47d5-8330-6ed73c13f24d",
+      "name": "[WAIT] Poll Interval 4s",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 4,
+        "unit": "seconds"
+      }
+    },
+    {
+      "id": "4938bae1-4716-4f0c-9651-a6cc9a901e8a",
+      "name": "[WORKER] Get Render Job Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "method": "GET",
+        "url": "={{ ($env.WORKER_BASE_URL || \"http://host.docker.internal:3001\") + \"/jobs/\" + ($(\"[WORKER] Submit Render Job\").first().json.job_id || $(\"[VALIDATE] Parse & Validate Script + Scenes\").first().json.content_id) }}",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "45ec0c0a-295c-46d0-8753-eea285280f08",
+      "name": "[GATE] Render Finished?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "or",
+          "conditions": [
+            {
+              "id": "a62fdf6d-a257-4301-aaef-371d0c5d4741",
+              "leftValue": "={{$json.status}}",
+              "rightValue": "COMPLETED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "aea91fc2-6295-4dc1-a1b0-04dbd948a2c5",
+              "leftValue": "={{$json.status}}",
+              "rightValue": "FAILED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "7ff7c865-6a69-49d0-ab20-13084c8770f0",
+              "leftValue": "={{$json.status}}",
+              "rightValue": "CANCELLED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "85726141-5992-4640-861d-be8b0e0d0832",
+      "name": "[QC] Verify Rendered Video & Artifacts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const $json = ($input && $input.first() && $input.first().json) ? $input.first().json : {};\n\nconst baseItem = $('[VALIDATE] Parse & Validate Script + Scenes').first().json;\nconst jobStatus = $json;\n\nif (jobStatus.status !== 'COMPLETED') {\n  throw new Error('RENDERING: Worker gagal merender video (' + (jobStatus.stage || jobStatus.status) + '): ' + (jobStatus.error_message || 'Unknown error'));\n}\n\nif (!jobStatus.qc || !jobStatus.qc.passed) {\n  throw new Error('VIDEO_VALIDATION: Render selesai tetapi QC gagal: ' + JSON.stringify(jobStatus.qc));\n}\n\nreturn [{\n  json: {\n    ...baseItem,\n    __stage: 'DRIVE_UPLOAD',\n    job_id: jobStatus.job_id,\n    qc: jobStatus.qc,\n    artifacts: jobStatus.artifacts\n  }\n}];\n",
+        "onError": "continueErrorOutput"
+      }
+    },
+    {
+      "id": "b6e52872-bf20-4e57-9b28-e46281c4c913",
+      "name": "[DRIVE] Upload Review Package to 01_REVIEW",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2420,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "method": "POST",
+        "url": "={{ ($env.WORKER_BASE_URL || \"http://host.docker.internal:3001\") + \"/drive/upload\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content_id: $json.content_id, review_folder_id: $env.GOOGLE_DRIVE_REVIEW_FOLDER_ID }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      }
+    },
+    {
+      "id": "9cc959fe-24a1-464c-bdc1-777843fbc77a",
+      "name": "[SHEETS] Set Status REVIEW_PENDING",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2640,
+        0
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RnTtrDcMjoOgIpkL",
+          "name": "Google Sheets account"
+        }
+      },
+      "parameters": {
+        "onError": "continueRegularOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.GOOGLE_SPREADSHEET_ID || $env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_QUEUE || 'CONTENT_QUEUE'}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "angle",
+              "displayName": "angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audience",
+              "displayName": "audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "duration_sec",
+              "displayName": "duration_sec",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tone",
+              "displayName": "tone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cta",
+              "displayName": "cta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source_notes",
+              "displayName": "source_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_style",
+              "displayName": "visual_style",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "voice",
+              "displayName": "voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_at",
+              "displayName": "publish_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_youtube",
+              "displayName": "publish_youtube",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_tiktok",
+              "displayName": "publish_tiktok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_override",
+              "displayName": "title_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_override",
+              "displayName": "description_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_override",
+              "displayName": "hashtags_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "retry_stage",
+              "displayName": "retry_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "script_voice",
+              "displayName": "script_voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "scene_plan_json",
+              "displayName": "scene_plan_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_prompts_json",
+              "displayName": "visual_prompts_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_generated",
+              "displayName": "title_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_generated",
+              "displayName": "description_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_generated",
+              "displayName": "hashtags_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audio_path",
+              "displayName": "audio_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "subtitle_path",
+              "displayName": "subtitle_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "video_path",
+              "displayName": "video_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_video_id",
+              "displayName": "youtube_video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_url",
+              "displayName": "youtube_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_publish_id",
+              "displayName": "tiktok_publish_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_status",
+              "displayName": "tiktok_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "render_status",
+              "displayName": "render_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_status",
+              "displayName": "youtube_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_status",
+              "displayName": "publish_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_stage",
+              "displayName": "error_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_folder_id",
+              "displayName": "drive_folder_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_file_id",
+              "displayName": "drive_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_video_url",
+              "displayName": "drive_video_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "regenerate_instruction",
+              "displayName": "regenerate_instruction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "approved_at",
+              "displayName": "approved_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "uploaded_at",
+              "displayName": "uploaded_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cleanup_status",
+              "displayName": "cleanup_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "telegram_message_id",
+              "displayName": "telegram_message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "content_id": "={{ $(\"[QC] Verify Rendered Video & Artifacts\").first().json.content_id }}",
+            "status": "=REVIEW_PENDING",
+            "render_status": "=QC_PASSED",
+            "approval_status": "=PENDING_REVIEW",
+            "audio_path": "={{ $(\"[QC] Verify Rendered Video & Artifacts\").first().json.artifacts.container.audio_path }}",
+            "subtitle_path": "={{ $(\"[QC] Verify Rendered Video & Artifacts\").first().json.artifacts.container.subtitle_path }}",
+            "video_path": "={{ $(\"[QC] Verify Rendered Video & Artifacts\").first().json.artifacts.container.video_path }}",
+            "drive_folder_id": "={{ $json.drive_folder_id }}",
+            "drive_file_id": "={{ $json.drive_file_id }}",
+            "drive_video_url": "={{ $json.drive_video_url }}",
+            "uploaded_at": "={{ new Date().toISOString() }}",
+            "cleanup_status": "=KEPT_LOCAL",
+            "error_stage": "=",
+            "error_message": "=",
+            "updated_at": "={{ new Date().toISOString() }}"
+          },
+          "matchingColumns": [
+            "content_id"
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "adb4f7b7-8e23-4757-b6af-b688aa07cf74",
+      "name": "[SHEETS] Append RUN_LOG (REVIEW_PENDING)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2860,
+        0
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RnTtrDcMjoOgIpkL",
+          "name": "Google Sheets account"
+        }
+      },
+      "parameters": {
+        "onError": "continueRegularOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.GOOGLE_SPREADSHEET_ID || $env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_RUN_LOG || 'RUN_LOG'}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "run_id": "={{ $(\"[QC] Verify Rendered Video & Artifacts\").first().json.run_id }}",
+            "content_id": "={{ $(\"[QC] Verify Rendered Video & Artifacts\").first().json.content_id }}",
+            "stage": "=DRIVE_UPLOAD",
+            "started_at": "={{ $(\"[QC] Verify Rendered Video & Artifacts\").first().json.created_at }}",
+            "finished_at": "={{ new Date().toISOString() }}",
+            "status": "=REVIEW_PENDING",
+            "execution_id": "={{ $execution ? $execution.id : \"\" }}",
+            "message": "={{ \"Video Cimosphere berhasil dirender dan diunggah ke Google Drive: \" + $(\"[DRIVE] Upload Review Package to 01_REVIEW\").first().json.drive_video_url }}"
+          }
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "2cfdd0e5-6bdf-4deb-900b-1f434d54ae45",
+      "name": "[TELEGRAM] Send Review Notification",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3080,
+        0
+      ],
+      "parameters": {
+        "onError": "continueErrorOutput",
+        "method": "POST",
+        "url": "={{ ($env.WORKER_BASE_URL || \"http://host.docker.internal:3001\") + \"/telegram/notify\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ content_id: $(\"[QC] Verify Rendered Video & Artifacts\").first().json.content_id, topic: $(\"[QC] Verify Rendered Video & Artifacts\").first().json.topic, duration_sec: $(\"[QC] Verify Rendered Video & Artifacts\").first().json.duration_sec, status: \"REVIEW_PENDING\", drive_video_url: $(\"[DRIVE] Upload Review Package to 01_REVIEW\").first().json.drive_video_url, chat_id: $(\"[QC] Verify Rendered Video & Artifacts\").first().json.chat_id, send_telegram: Boolean($(\"[QC] Verify Rendered Video & Artifacts\").first().json.send_telegram) }) }}",
+        "options": {
+          "timeout": 20000
+        }
+      }
+    },
+    {
+      "id": "e5d37a51-8eac-465d-8ca1-09ca37052630",
+      "name": "[ERROR] Format & Sanitize Failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        320
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const $json = ($input && $input.first() && $input.first().json) ? $input.first().json : {};\n\nconst trig = $('[CONTEXT] Normalize Production Input').first() ? $('[CONTEXT] Normalize Production Input').first().json : {};\nconst errObj = $json.error || $json || {};\nlet rawMsg = String(errObj.message || errObj.error || 'Unknown workflow error');\nrawMsg = rawMsg.replace(/(Bearer\\s+|sk-[a-zA-Z0-9_-]+|cimo_[a-zA-Z0-9_-]+)[a-zA-Z0-9._-]*/gi, '[REDACTED]');\n\nlet errorStage = 'LLM_GENERATION';\nconst stageMatch = rawMsg.match(/^(VALIDATION|LLM_GENERATION|SCRIPT_VALIDATION|VOICE_GENERATION|ASSET_PREPARATION|RENDERING|VIDEO_VALIDATION|DRIVE_UPLOAD|SHEETS_UPDATE|TELEGRAM_NOTIFICATION):/);\nif (stageMatch) {\n  errorStage = stageMatch[1];\n} else if ($json.error_stage) {\n  errorStage = String($json.error_stage);\n}\n\nreturn [{\n  json: {\n    content_id: trig.content_id || 'UNKNOWN',\n    run_id: trig.run_id || ('RUN-ERR-' + Date.now()),\n    created_at: trig.created_at || new Date().toISOString(),\n    error_stage: errorStage,\n    error_message: rawMsg.slice(0, 500),\n    updated_at: new Date().toISOString()\n  }\n}];\n"
+      }
+    },
+    {
+      "id": "02c83a7d-2cbf-437c-9efe-24c736e9edd9",
+      "name": "[SHEETS] Set Status FAILED",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2200,
+        320
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RnTtrDcMjoOgIpkL",
+          "name": "Google Sheets account"
+        }
+      },
+      "parameters": {
+        "onError": "continueRegularOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.GOOGLE_SPREADSHEET_ID || $env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_QUEUE || 'CONTENT_QUEUE'}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "angle",
+              "displayName": "angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audience",
+              "displayName": "audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "language",
+              "displayName": "language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "duration_sec",
+              "displayName": "duration_sec",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tone",
+              "displayName": "tone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cta",
+              "displayName": "cta",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "source_notes",
+              "displayName": "source_notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_style",
+              "displayName": "visual_style",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "voice",
+              "displayName": "voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_at",
+              "displayName": "publish_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_youtube",
+              "displayName": "publish_youtube",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_tiktok",
+              "displayName": "publish_tiktok",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_override",
+              "displayName": "title_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_override",
+              "displayName": "description_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_override",
+              "displayName": "hashtags_override",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "retry_stage",
+              "displayName": "retry_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hook",
+              "displayName": "hook",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "script_voice",
+              "displayName": "script_voice",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "scene_plan_json",
+              "displayName": "scene_plan_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "visual_prompts_json",
+              "displayName": "visual_prompts_json",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "title_generated",
+              "displayName": "title_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "description_generated",
+              "displayName": "description_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "hashtags_generated",
+              "displayName": "hashtags_generated",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "audio_path",
+              "displayName": "audio_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "subtitle_path",
+              "displayName": "subtitle_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "video_path",
+              "displayName": "video_path",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_video_id",
+              "displayName": "youtube_video_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_url",
+              "displayName": "youtube_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_publish_id",
+              "displayName": "tiktok_publish_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "tiktok_status",
+              "displayName": "tiktok_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "render_status",
+              "displayName": "render_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "youtube_status",
+              "displayName": "youtube_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "publish_status",
+              "displayName": "publish_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_stage",
+              "displayName": "error_stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "error_message",
+              "displayName": "error_message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "approval_status",
+              "displayName": "approval_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_folder_id",
+              "displayName": "drive_folder_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_file_id",
+              "displayName": "drive_file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "drive_video_url",
+              "displayName": "drive_video_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "regenerate_instruction",
+              "displayName": "regenerate_instruction",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "approved_at",
+              "displayName": "approved_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "uploaded_at",
+              "displayName": "uploaded_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "cleanup_status",
+              "displayName": "cleanup_status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "telegram_message_id",
+              "displayName": "telegram_message_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "content_id": "={{$json.content_id}}",
+            "status": "=FAILED",
+            "error_stage": "={{$json.error_stage}}",
+            "error_message": "={{$json.error_message}}",
+            "retry_stage": "={{$json.error_stage}}",
+            "updated_at": "={{$json.updated_at}}"
+          },
+          "matchingColumns": [
+            "content_id"
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d591694f-ce53-40c6-9252-4e8921d30b47",
+      "name": "[SHEETS] Append RUN_LOG (FAILED)",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2420,
+        320
+      ],
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RnTtrDcMjoOgIpkL",
+          "name": "Google Sheets account"
+        }
+      },
+      "parameters": {
+        "onError": "continueRegularOutput",
+        "authentication": "oAuth2",
+        "resource": "sheet",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{$env.GOOGLE_SPREADSHEET_ID || $env.SPREADSHEET_ID}}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{$env.SHEET_RUN_LOG || 'RUN_LOG'}}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "content_id",
+              "displayName": "content_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "started_at",
+              "displayName": "started_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "finished_at",
+              "displayName": "finished_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "execution_id",
+              "displayName": "execution_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "value": {
+            "run_id": "={{$json.run_id}}",
+            "content_id": "={{$json.content_id}}",
+            "stage": "={{$json.error_stage}}",
+            "started_at": "={{$json.created_at}}",
+            "finished_at": "={{$json.updated_at}}",
+            "status": "=FAILED",
+            "execution_id": "={{ $execution ? $execution.id : \"\" }}",
+            "message": "={{ \"[\" + $json.error_stage + \"] \" + $json.error_message }}"
+          }
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "[TRIGGER] Start Production": {
+      "main": [
+        [
+          {
+            "node": "[CONTEXT] Normalize Production Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[WEBHOOK] Async Start Production": {
+      "main": [
+        [
+          {
+            "node": "[CONTEXT] Normalize Production Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[CONTEXT] Normalize Production Input": {
+      "main": [
+        [
+          {
+            "node": "[SHEETS] Set Status GENERATING",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[SHEETS] Set Status GENERATING": {
+      "main": [
+        [
+          {
+            "node": "[LLM] Prepare 9Router Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Format & Sanitize Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[LLM] Prepare 9Router Request": {
+      "main": [
+        [
+          {
+            "node": "[9ROUTER] Generate Script & Scene Plan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Format & Sanitize Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[9ROUTER] Generate Script & Scene Plan": {
+      "main": [
+        [
+          {
+            "node": "[VALIDATE] Parse & Validate Script + Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Format & Sanitize Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[VALIDATE] Parse & Validate Script + Scenes": {
+      "main": [
+        [
+          {
+            "node": "[SHEETS] Set Status RENDERING",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Format & Sanitize Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[SHEETS] Set Status RENDERING": {
+      "main": [
+        [
+          {
+            "node": "[WORKER] Submit Render Job",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Format & Sanitize Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[WORKER] Submit Render Job": {
+      "main": [
+        [
+          {
+            "node": "[WAIT] Poll Interval 4s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Format & Sanitize Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[WAIT] Poll Interval 4s": {
+      "main": [
+        [
+          {
+            "node": "[WORKER] Get Render Job Status",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[WORKER] Get Render Job Status": {
+      "main": [
+        [
+          {
+            "node": "[GATE] Render Finished?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Format & Sanitize Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[GATE] Render Finished?": {
+      "main": [
+        [
+          {
+            "node": "[QC] Verify Rendered Video & Artifacts",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[WAIT] Poll Interval 4s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[QC] Verify Rendered Video & Artifacts": {
+      "main": [
+        [
+          {
+            "node": "[DRIVE] Upload Review Package to 01_REVIEW",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Format & Sanitize Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[DRIVE] Upload Review Package to 01_REVIEW": {
+      "main": [
+        [
+          {
+            "node": "[SHEETS] Set Status REVIEW_PENDING",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Format & Sanitize Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[SHEETS] Set Status REVIEW_PENDING": {
+      "main": [
+        [
+          {
+            "node": "[SHEETS] Append RUN_LOG (REVIEW_PENDING)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "[ERROR] Format & Sanitize Failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "[SHEETS] Append RUN_LOG (REVIEW_PENDING)": {
+      "main": [
+        [
+          {
+            "node": "[TELEGRAM] Send Review Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[ERROR] Format & Sanitize Failure": {
+      "main": [
+        [
+          {
+            "node": "[SHEETS] Set Status FAILED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[SHEETS] Set Status FAILED": {
+      "main": [
+        [
+          {
+            "node": "[SHEETS] Append RUN_LOG (FAILED)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "presets_ref": "../../config/design.config.json",
+  "available_presets": [
+    "podcast_highlight",
+    "educational_highlight",
+    "movie_clip",
+    "cinematic_storytelling",
+    "motivational_highlight",
+    "business_finance",
+    "minimalist_premium"
+  ]
+}

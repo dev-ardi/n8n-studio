@@ -1,0 +1,61 @@
+{
+  "engine": "ass_karaoke_and_word_pill",
+  "force_uppercase": true,
+  "words_per_cue": 4,
+  "max_chars_per_line": 28,
+  "max_lines": 2,
+  "fonts_dir": "clip-motion/assets/fonts",
+  "position": {
+    "alignment": 2,
+    "margin_v": 360,
+    "margin_l": 70,
+    "margin_r": 140
+  },
+  "source_attribution": {
+    "alignment": 2,
+    "margin_v": 195,
+    "margin_l": 70,
+    "margin_r": 140,
+    "font_size": 21
+  },
+  "category_styles": {
+    "movie": {
+      "font_family": "Luckiest Guy",
+      "fallback_font": "Impact",
+      "font_size": 58,
+      "words_per_cue": 4,
+      "highlight_mode": "color_pop",
+      "highlight_color": "#FACC15"
+    },
+    "educational": {
+      "font_family": "Press Start 2P",
+      "fallback_font": "Consolas",
+      "font_size": 34,
+      "words_per_cue": 3,
+      "highlight_mode": "bright_blue",
+      "highlight_color": "#00D4FF"
+    },
+    "podcast": {
+      "font_family": "Impact",
+      "secondary_font_family": "Vogue",
+      "secondary_fallback_font": "Bodoni Moda",
+      "font_size": 58,
+      "words_per_cue": 4,
+      "highlight_mode": "yellow_bg_black_text",
+      "highlight_bg_color": "#FFE500",
+      "highlight_text_color": "#000000"
+    }
+  },
+  "font": {
+    "family": "Impact",
+    "size": 56,
+    "bold": true,
+    "outline_px": 5,
+    "shadow_px": 2
+  },
+  "word_highlight": {
+    "enabled": true,
+    "active_word_scale": 108,
+    "emphasize_keywords": true
+  }
+}

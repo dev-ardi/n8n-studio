@@ -1,0 +1,16 @@
+{
+  "content_id": "TEST-EDU-001",
+  "status": "READY",
+  "topic": "Kenapa langit berwarna biru?",
+  "angle": "Jelaskan ke anak SMP dengan analogi sederhana",
+  "audience": "Pelajar SMP",
+  "language": "id-ID",
+  "duration_sec": 45,
+  "tone": "Santai, penasaran",
+  "cta": "Follow untuk fakta sains berikutnya",
+  "source_notes": "Rayleigh scattering; cahaya biru lebih kuat tersebar di atmosfer; sumber: NASA",
+  "visual_style": "documentary educational clean",
+  "voice": "id_ID",
+  "publish_youtube": true,
+  "publish_tiktok": true
+}

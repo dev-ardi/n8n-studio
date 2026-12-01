@@ -1,0 +1,63 @@
+services:
+  n8n:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      GENERIC_TIMEZONE: ${TIMEZONE:-Asia/Jakarta}
+      TZ: ${TIMEZONE:-Asia/Jakarta}
+      NODES_EXCLUDE: "[]"
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+      N8N_RESTRICT_FILE_ACCESS_TO: "/data/media,/data/scripts,/data/prompts,/data/assets,/data/fixtures"
+      N8N_DEFAULT_BINARY_DATA_MODE: filesystem
+      # Project & Google Sheets / Drive IDs
+      PROJECT_NAME: ${PROJECT_NAME:-cimosphere-video-factory}
+      SPREADSHEET_ID: ${GOOGLE_SPREADSHEET_ID:-}
+      GOOGLE_SPREADSHEET_ID: ${GOOGLE_SPREADSHEET_ID:-}
+      GOOGLE_SHEET_NAME: ${GOOGLE_SHEET_NAME:-CONTENT_QUEUE}
+      SHEET_QUEUE: ${SHEET_QUEUE:-CONTENT_QUEUE}
+      SHEET_SETTINGS: ${SHEET_SETTINGS:-SETTINGS}
+      SHEET_RUN_LOG: ${SHEET_RUN_LOG:-RUN_LOG}
+      GOOGLE_DRIVE_REVIEW_FOLDER_ID: ${GOOGLE_DRIVE_REVIEW_FOLDER_ID:-}
+      GOOGLE_DRIVE_APPROVED_FOLDER_ID: ${GOOGLE_DRIVE_APPROVED_FOLDER_ID:-}
+      GOOGLE_DRIVE_ARCHIVE_FOLDER_ID: ${GOOGLE_DRIVE_ARCHIVE_FOLDER_ID:-}
+      # 9Router LLM configuration (container uses host.docker.internal)
+      AI_PROVIDER: ${AI_PROVIDER:-9router}
+      AI_ROUTER_BASE_URL: ${AI_ROUTER_CONTAINER_URL:-http://host.docker.internal:20128/v1}
+      AI_ROUTER_API_KEY: ${AI_ROUTER_API_KEY:-}
+      AI_MODEL_SCRIPT: ${AI_MODEL_SCRIPT:-gemini/gemini-3.6-flash}
+      AI_MODEL_METADATA: ${AI_MODEL_METADATA:-gemini/gemini-3.5-flash-lite}
+      OLLAMA_BASE_URL: ${AI_ROUTER_CONTAINER_URL:-http://host.docker.internal:20128}
+      OLLAMA_MODEL: ${AI_MODEL_SCRIPT:-gemini/gemini-3.6-flash}
+      # Webhook & Telegram security
+      N8N_WEBHOOK_TOKEN: ${N8N_WEBHOOK_TOKEN:-}
+      HERMES_N8N_WEBHOOK_TOKEN: ${HERMES_N8N_WEBHOOK_TOKEN:-}
+      TELEGRAM_ALLOWED_USER_IDS: ${TELEGRAM_ALLOWED_USER_IDS:-}
+      # Local Video Worker
+      WORKER_BASE_URL: ${WORKER_BASE_URL:-http://host.docker.internal:3001}
+      VIDEO_WIDTH: ${VIDEO_WIDTH:-1080}
+      VIDEO_HEIGHT: ${VIDEO_HEIGHT:-1920}
+      VIDEO_FPS: ${VIDEO_FPS:-30}
+      VIDEO_MIN_DURATION: ${VIDEO_MIN_DURATION:-60}
+      VIDEO_MAX_DURATION: ${VIDEO_MAX_DURATION:-120}
+      PUBLISHING_ENABLED: ${PUBLISHING_ENABLED:-false}
+      YOUTUBE_ENABLED: ${YOUTUBE_ENABLED:-false}
+      TIKTOK_ENABLED: ${TIKTOK_ENABLED:-false}
+    volumes:
+      - ./n8n_files:/home/node/.n8n-files
+      - n8n_data:/home/node/.n8n
+      - ./data/media:/data/media
+      - ./services/scripts:/data/scripts
+      - ./services/prompts:/data/prompts
+      - ./fixtures:/data/fixtures
+      - ./assets:/data/assets
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    user: node
+
+volumes:
+  n8n_data:

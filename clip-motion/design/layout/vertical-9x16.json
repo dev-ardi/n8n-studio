@@ -1,0 +1,32 @@
+{
+  "canvas": { "width": 1080, "height": 1920, "aspect_ratio": "9:16", "fps": 30 },
+  "framing_modes": {
+    "blur_stage_with_header": {
+      "description": "16:9 source scaled to 1080px width (or 1020px rounded card) centered at y=860 over a darkened Gaussian-blurred 1080x1920 background fill",
+      "fg_width": 1080,
+      "fg_y": 540,
+      "bg_blur_sigma": 28,
+      "bg_brightness": -0.22
+    },
+    "center_crop_or_blur_stage": {
+      "description": "Adaptive 9:16 or 4:5 center crop over dark blurred background stage",
+      "fg_width": 1080,
+      "fg_y": 420,
+      "bg_blur_sigma": 25,
+      "bg_brightness": -0.20
+    },
+    "dynamic_zoom_crop": {
+      "description": "Gentle 1.0 -> 1.06 zoom progression across clip duration",
+      "zoom_start": 1.0,
+      "zoom_end": 1.06
+    },
+    "cinema_letterbox_9x16": {
+      "description": "Cinematic contrast stage with top/bottom gradient vignette",
+      "vignette": true
+    },
+    "clean_framed_stage": {
+      "description": "Minimalist stage with subtle border and high breathing room",
+      "padding_px": 24
+    }
+  }
+}

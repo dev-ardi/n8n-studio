@@ -1,0 +1,222 @@
+{
+  "name": "WF-CLIP-001 — Telegram Intake",
+  "nodes": [
+    {
+      "id": "ed568c4b-0eec-4603-9dc4-5009d67db780",
+      "name": "[WEBHOOK] POST /webhook/clip-motion/intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "wf-clip-001-intake-wh",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "clip-motion/intake",
+        "responseMode": "responseNode",
+        "options": {}
+      }
+    },
+    {
+      "id": "f8a7a29f-076d-4238-b462-150f49ffb8fa",
+      "name": "[VALIDATE] WF-CLIP-001 Intake Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "\nconst raw = $input.first().json || {};\nconst headers = raw.headers || {};\nconst body = raw.body || raw;\nconst token = String(headers['x-cimosphere-token'] || headers['X-Cimosphere-Token'] || body.token || '').trim();\nconst expected = String($env.N8N_WEBHOOK_TOKEN || $env.HERMES_N8N_WEBHOOK_TOKEN || '').trim();\nif (expected && token && token !== expected) {\n  throw new Error('UNAUTHORIZED: Invalid X-Cimosphere-Token header');\n}\nconst sourceUrl = String(body.source_url || body.url || body.telegram_attachment_path || body.telegram_file_id || '').trim();\nif (!sourceUrl) {\n  throw new Error('INTAKE_VALIDATION: source_url, telegram_file_id, or telegram_attachment_path is required');\n}\nreturn [{\n  json: {\n    source_url: String(body.source_url || body.url || ''),\n    telegram_file_id: String(body.telegram_file_id || ''),\n    telegram_attachment_path: String(body.telegram_attachment_path || ''),\n    manual_timestamps: body.manual_timestamps || body.timestamps || null,\n    job_id: body.job_id || '',\n    max_clips: Number(body.max_clips || 3),\n    design_preset: String(body.design_preset || body.preset || 'auto'),\n    min_duration_sec: Number(body.min_duration_sec || 12),\n    max_duration_sec: Number(body.max_duration_sec || 60),\n    language: String(body.language || ''),\n    chat_id: String(body.chat_id || ''),\n    user_id: String(body.user_id || ''),\n    send_telegram: body.send_telegram !== false,\n    auto_chain: body.auto_chain !== false,\n    force_new: Boolean(body.force_new),\n    simulate_upload_failure: Boolean(body.simulate_upload_failure),\n    cleanup_local_export: Boolean(body.cleanup_local_export),\n    cleanup_downloaded_source: body.cleanup_downloaded_source !== false,\n  }\n}];"
+      }
+    },
+    {
+      "id": "5703baea-6df7-4907-9bb3-8886c3d039c9",
+      "name": "[WORKER] POST /clip/intake",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        500,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 2000,
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.WORKER_BASE_URL || \"http://host.docker.internal:3001\") + \"/clip/intake\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "2f8bcc9d-c6ae-4ef3-a9b5-c6e3b7a469a0",
+      "name": "[RESPONSE] Return WF-CLIP-001 Intake Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        760,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "40dd34ce-1ead-455d-9618-539958b2bc9d",
+      "name": "[CHAIN] Trigger /webhook/clip-motion/acquire",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1020,
+        0
+      ],
+      "parameters": {
+        "onError": "continueRegularOutput",
+        "method": "POST",
+        "url": "={{ \"http://127.0.0.1:5678/webhook/clip-motion/acquire\" }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job_id: $(\"[WORKER] POST /clip/intake\").first().json.job_id, source_url: $(\"[VALIDATE] WF-CLIP-001 Intake Input\").first().json.source_url, max_clips: $(\"[VALIDATE] WF-CLIP-001 Intake Input\").first().json.max_clips, design_preset: $(\"[VALIDATE] WF-CLIP-001 Intake Input\").first().json.design_preset, language: $(\"[VALIDATE] WF-CLIP-001 Intake Input\").first().json.language, chat_id: $(\"[VALIDATE] WF-CLIP-001 Intake Input\").first().json.chat_id, send_telegram: $(\"[VALIDATE] WF-CLIP-001 Intake Input\").first().json.send_telegram, auto_chain: $(\"[VALIDATE] WF-CLIP-001 Intake Input\").first().json.auto_chain }) }}",
+        "options": {
+          "timeout": 300000
+        }
+      }
+    },
+    {
+      "id": "26ef84fd-a806-49ea-bc37-24508c86dfd6",
+      "name": "[GATE] Auto Chain Enabled?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        900,
+        140
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "4c7d3bd9-d74e-4999-935c-e48f4ccf6cbd",
+              "leftValue": "={{ $(\"[VALIDATE] WF-CLIP-001 Intake Input\").first().json.auto_chain }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "1a2db1c9-e0b7-406e-ab8e-a0c165c96088",
+              "leftValue": "={{ Boolean($(\"[WORKER] POST /clip/intake\").first().json.deduplicated) }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "connections": {
+    "[WEBHOOK] POST /webhook/clip-motion/intake": {
+      "main": [
+        [
+          {
+            "node": "[VALIDATE] WF-CLIP-001 Intake Input",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[VALIDATE] WF-CLIP-001 Intake Input": {
+      "main": [
+        [
+          {
+            "node": "[WORKER] POST /clip/intake",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[WORKER] POST /clip/intake": {
+      "main": [
+        [
+          {
+            "node": "[RESPONSE] Return WF-CLIP-001 Intake Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[RESPONSE] Return WF-CLIP-001 Intake Result": {
+      "main": [
+        [
+          {
+            "node": "[GATE] Auto Chain Enabled?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "[GATE] Auto Chain Enabled?": {
+      "main": [
+        [
+          {
+            "node": "[CHAIN] Trigger /webhook/clip-motion/acquire",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
